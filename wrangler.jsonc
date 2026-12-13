@@ -1,7 +1,7 @@
 {
   // Cloudflare Workers deployment (replaces Vercel). Deploy with:  npm install && npx wrangler deploy
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "aniultimatium",
+  "name": "anistreamtv",
   "main": "worker/index.js",
   "compatibility_date": "2025-09-01",
   "compatibility_flags": ["nodejs_compat"],
@@ -16,7 +16,7 @@
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PairBox"] }],
   "kv_namespaces": [{ "binding": "STORE" }],
   // "VERCEL" only tells the bundled Anivexa API to skip its local-disk cache (Workers have no disk)
-  // ANILIST_CLIENT_ID: id of your AniList API client (https://anilist.co/settings/developer, redirect URL = <site>/link.html)
-  "vars": { "VERCEL": "1", "ANILIST_CLIENT_ID": "55560" },
+  // ANILIST_CLIENT_ID (required for AniList linking): create YOUR AniList client at https://anilist.co/settings/developer with redirect URL = https://<your AniStreamTV domain>/link.html, then set its id here or as a Worker secret/var. Empty = linking disabled with a clear message.
+  "vars": { "VERCEL": "1", "ANILIST_CLIENT_ID": "" },
   "observability": { "enabled": true }
 }

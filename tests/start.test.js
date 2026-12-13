@@ -15,7 +15,7 @@ test('index.html starts through start.js and never loads the app scripts itself'
 
 test('start.js lists every app script, in dependency order, and they exist', () => {
   const js = read('public/start.js'), list = (/var APP = \[([^\]]*)\]/.exec(js)[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-  assert.deepStrictEqual(list, ['avp.js', 'iq.js', 'qr.js', 'iptv.js', 'main.js', 'feed.js', 'sponsor.js', 'live.js', 'matchora.js', 'providers.js', 'sports.js', 'dream.js']);
+  assert.deepStrictEqual(list, ['avp.js', 'iq.js', 'qr.js', 'main.js', 'feed.js', 'sponsor.js']);
   list.forEach(f => assert.ok(fs.existsSync(path.join(root, 'public', f)), f));
 });
 
@@ -29,10 +29,10 @@ test('per-profile keys are keys the app really uses; main.js maps them and clear
   assert.match(main, /ui-modern/);
 });
 
-test('release files use the aniultimatium.* names everywhere', () => {
+test('release files use the anistreamtv.* names everywhere', () => {
   const files = ['tools/build_wgt.py', 'tools/build_apk.py', '.github/workflows/release.yml', '.gitignore', 'README.md', 'docs/ANDROID.md', 'public/about.html', 'RELEASE_NOTES.md'];
   files.forEach(f => assert.ok(!/\bapp\.(wgt|apk)\b/.test(read(f)), f + ' still mentions app.wgt / app.apk'));
-  assert.match(read('README.md'), /1881056/);
+  assert.match(read('README.md'), /HananGaming\/AniStreamTV/); assert.ok(!/1881056/.test(read('README.md')), 'original download count is not this fork');
   assert.ok(!/adb install/.test(read('README.md') + read('docs/ANDROID.md')));
 });
 
@@ -53,17 +53,17 @@ test('profiles can be added and removed: Manage profiles on the picker, Remove a
 test('Customize: colours, each category can be hidden (one always stays), ads switch', () => {
   const main = read('public/main.js'), sp = read('public/sponsor.js'), html = read('public/index.html');
   assert.match(html, /id="setCustomize"/);
-  for (const k of ['ea_accent', 'ea_c_anime', 'ea_c_movies', 'ea_c_tv', 'ea_c_live', 'ea_ads']) assert.ok(main.includes("['" + k + "'"), k);
+  for (const k of ['ea_accent', 'ea_c_anime', 'ea_c_games', 'ea_ads']) assert.ok(main.includes("['" + k + "'"), k);
   assert.match(main, /Keep at least one category on/);
   assert.match(main, /tabs\[i\]\.className = 'tab' \+ \(on \? ' focusable' : ''\)/, 'a hidden tab cannot be reached with the remote');
   assert.match(sp, /\|\| !adsOn\(\)\) return false;/, 'the ads switch stops the pre-roll');
   assert.match(sp, /state\.liveOn \|\| !adsOn\(\)\) return;/, 'and the pause ad');
 });
 
-test('Back on the first screen asks "Exit Aniultimatium?" (No by default, Back means No) instead of closing straight away', () => {
+test('Back on the first screen asks "Exit AniStreamTV?" (No by default, Back means No) instead of closing straight away', () => {
   const main = read('public/main.js');
   assert.match(main, /else askExit\(\);/);
-  assert.match(main, /Exit Aniultimatium\?/);
+  assert.match(main, /Exit AniStreamTV\?/);
   assert.match(main, /var prev = state\.focusEl, sel = 1;/, 'No is selected first');
   assert.match(main, /else if \(isBackKey\(k\) \|\| k === KEY\.STOP\) \{ close\(\); return; \}/);
   assert.ok(!/else if \(IS_TV && window\.tizen && tizen\.application\) tizen\.application\.getCurrentApplication\(\)\.exit\(\);\n/.test(main.split('function goBack')[1].split('function canExit')[0]), 'goBack itself never exits');

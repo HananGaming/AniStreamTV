@@ -1,6 +1,6 @@
 # DreamStream (FlyStream as its own page)
 
-**What it is:** a section (sidebar: DreamStream) that opens https://flystream.net as a full page, so you use FlyStream's own website and player. AniUltimatium does not read, copy or change anything on it: no scraping, no stream addresses, no private API, no challenge handling (`public/dream.js` contains none of that, and a test checks it).
+**What it is:** a section (sidebar: DreamStream) that opens https://flystream.net as a full page, so you use FlyStream's own website and player. AniStreamTV does not read, copy or change anything on it: no scraping, no stream addresses, no private API, no challenge handling (`public/dream.js` contains none of that, and a test checks it).
 
 ## What was checked (28 Nov 2026, desktop test server; NOT a TV)
 | Question | Finding |
@@ -12,7 +12,7 @@
 
 ## How it opens (chosen because an iframe is refused)
 - **Android TV / Fire TV app:** the app's WebView goes to flystream.net. The shell allows exactly that site (https, `flystream.net` or a sub-domain); every other outside page is still refused. **Back** goes back through the site and then returns to the app (native `goBack`, then the app page). Arrow keys use the WebView's normal focus navigation on FlyStream's own page.
-- **Samsung Tizen:** first the TV's own browser through a Tizen application control (the app holds no privilege for it, so this usually fails; it is tried quietly and the app says so). Then a warning, and on **Continue** this window goes to the site. A page of another site cannot be given a Back button: press **Return**; on some TVs Return closes the app, and AniUltimatium is simply started again (it reopens on DreamStream). No privilege was added to `config.xml`, so installs of existing builds are unaffected.
+- **Samsung Tizen:** first the TV's own browser through a Tizen application control (the app holds no privilege for it, so this usually fails; it is tried quietly and the app says so). Then a warning, and on **Continue** this window goes to the site. A page of another site cannot be given a Back button: press **Return**; on some TVs Return closes the app, and AniStreamTV is simply started again (it reopens on DreamStream). No privilege was added to `config.xml`, so installs of existing builds are unaffected.
 - **Website / laptop:** a new browser tab.
 - If the device does not leave the app within 8 seconds, a clear message appears instead of a blank screen.
 

@@ -1,11 +1,11 @@
-# Anubis + Caddy in front of the AniUltimatium Worker. See docs/ANUBIS.md.   Usage:  cp .env.example .env  (fill it in)  &&  docker compose up -d
+# Anubis + Caddy in front of the AniStreamTV Worker. See docs/ANUBIS.md.   Usage:  cp .env.example .env  (fill it in)  &&  docker compose up -d
 services:
   anubis:
     image: ghcr.io/techarohq/anubis:latest
     restart: unless-stopped
     environment:
       BIND: ":8923"
-      TARGET: "${ORIGIN_URL}"                       # the Worker, e.g. https://aniultimatium.advaithavinash404.workers.dev
+      TARGET: "${ORIGIN_URL}"                       # the Worker, e.g. https://anistreamtv.example
       TARGET_HOST: "${ORIGIN_HOST}"                 # its host name, sent as the Host header
       TARGET_SNI: "auto"                            # TLS name for the HTTPS origin
       DIFFICULTY: "4"

@@ -14,7 +14,7 @@ test('Schedule tab is wired: button, view, icon, name, hook, feed.js loaded afte
   assert.match(main, /schedule: 'viewSchedule'/); assert.match(main, /schedule: 'cal'/); assert.match(main, /schedule: 'Schedule'/);
   assert.match(main, /t === 'schedule' && EA\.feed/);
   const list = (/var APP = \[([^\]]*)\]/.exec(start)[1].match(/'([^']+)'/g) || []).map(s => s.slice(1, -1));
-  assert.ok(list.indexOf('feed.js') > list.indexOf('main.js') && list.indexOf('feed.js') < list.indexOf('live.js'));
+  assert.ok(list.indexOf('feed.js') > list.indexOf('main.js') && list.indexOf('feed.js') < list.indexOf('sponsor.js'), 'anime-only APP list: feed.js after main.js, no live.js');
 });
 
 test('feed.js uses only what main.js exports', () => {

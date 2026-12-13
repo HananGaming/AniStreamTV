@@ -1,4 +1,4 @@
-// Aniultimatium "Feed": what is airing and what is new for YOU.
+// AniStreamTV "Feed": what is airing and what is new for YOU.
 //   Schedule tab   a week of airing episodes (yesterday + the next 6 days) in your local time, filter "My list", bell reminders
 //   Airing info    next-episode countdowns on cards, the hero and the detail page (filled in from AniList when the home data lacks them)
 //   Alerts         "New episodes for you": shows you follow (list, history, reminders) that have episodes you have not watched yet

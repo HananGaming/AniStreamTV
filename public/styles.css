@@ -987,7 +987,7 @@ body.ed-lite.ui-modern #dPlay.btn.focused{background:#fff;color:#0b0b0b;box-shad
 body.ed-lite.ui-modern #dList.btn{width:3.6rem;height:3.6rem;padding:0;overflow:hidden;white-space:nowrap;text-indent:0;border-radius:50%;font-size:0;justify-content:center}
 body.ed-lite.ui-modern #dList.btn svg.ic{margin:0;width:1.6rem;height:1.6rem}
 body.ed-lite.ui-modern #dCover{display:none}
-/* AniUltimatium Lite: Nuvio-style look on the side rail (not the Apple-TV pill) */
+/* AniStreamTV Lite: Nuvio-style look on the side rail (not the Apple-TV pill) */
 body.ed-lite.ui-modern{--bg:#10100f;--card:#201e1d}
 body.ed-lite.ui-modern #heroCount{display:block;position:absolute;right:9.2rem;bottom:4.55rem;padding:.3rem .9rem;border-radius:2rem;font-size:1rem;font-weight:700;color:#fff;background:rgba(255,255,255,.14);border:.07rem solid rgba(255,255,255,.18)}
 body.ed-lite.ui-modern #heroArrows{position:absolute;right:3.6rem;bottom:4.35rem;display:-webkit-flex;display:flex}

@@ -1,5 +1,5 @@
 'use strict';
-// AniUltimatium Lite: how a stream is found (lib/lite.js): all add-ons at once, ranked candidates, the best checked links win, skip / only / pick
+// AniStreamTV Lite: how a stream is found (lib/lite.js): all add-ons at once, ranked candidates, the best checked links win, skip / only / pick
 const test = require('node:test');
 const assert = require('node:assert');
 const http = require('node:http');

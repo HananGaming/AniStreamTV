@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- OmniRift by @unboxingdetective (https://www.youtube.com/@unboxingdetective). Hosted by Aniultimatium; changes: this doctype line, three.js and the fonts served from this folder (identical files) instead of CDNs, the start() line, and the optional SSJ head model (not hosted). -->
+<!-- OmniRift by @unboxingdetective (https://www.youtube.com/@unboxingdetective). Hosted by AniStreamTV; changes: this doctype line, three.js and the fonts served from this folder (identical files) instead of CDNs, the start() line, and the optional SSJ head model (not hosted). -->
 <meta charset="utf-8">
 <!-- Goku SSJ head model by Robukan (https://sketchfab.com/robukan), CC-BY-NC-ND-4.0, https://sketchfab.com/3d-models/goku-ssj-83ff7cfbf164466a8908377fb605bd7d -->
 <title>OmniRift</title>
@@ -2325,7 +2325,7 @@ const MODELS={hero:{file:'hero',cape:true},boxer:{file:'boxer',guard:true},assas
 async function loadAssets(onProgress){
  const gl=new THREE.GLTFLoader(), names=['dummy',...Object.values(MODELS).map(m=>m.file),'knife','kame','sword','ssjhead'];
  const prog={}; const P=(u,e)=>{ if(e&&e.total){ prog[u]=e.loaded/e.total; onProgress&&onProgress(Object.values(prog).reduce((a,b)=>a+b,0)/names.length); } };
- const got=await Promise.all(names.map(n=>n==='ssjhead'?loadAny(gl,'assets/'+n+'.json',P,1).catch(()=>null):loadAny(gl,'assets/'+n+'.json',P)));   /* Aniultimatium: the SSJ head model (CC BY-NC-ND) is not hosted here; the game runs without it */
+ const got=await Promise.all(names.map(n=>n==='ssjhead'?loadAny(gl,'assets/'+n+'.json',P,1).catch(()=>null):loadAny(gl,'assets/'+n+'.json',P)));   /* AniStreamTV: the SSJ head model (CC BY-NC-ND) is not hosted here; the game runs without it */
  const G_={}; names.forEach((n,i)=>G_[n]=got[i]);
 
  const [slashJ,dodgeJ,gbJ,gaJ,gsJ]=await Promise.all(['slash','dodge','gblock','gattack','gspin'].map(n=>fetch('assets/'+n+'.json').then(r=>r.json())));
@@ -2845,5 +2845,5 @@ function start(){
    $('#ldPct').textContent='100%'; $('#ldFill').style.width='100%'; clearInterval(tipT); setTimeout(()=>{ $('#loading').classList.add('out'); if(!G.running)$('#menu').hidden=false; setTimeout(()=>{ $('#loading').hidden=true; },650); },450); })
   .catch(e=>{ console.error(e); $('#ldTip').textContent=(e&&e.message)||'Load failed. Reload the page.'; go.textContent='Load failed'; $('#pickTitle').textContent='The fighter models could not load. Reload the page to try again.'; });
 }
-start();   /* Aniultimatium: plain start (the Claude-preview hook used syntax older Samsung TVs cannot read) */
+start();   /* AniStreamTV: plain start (the Claude-preview hook used syntax older Samsung TVs cannot read) */
 </script>

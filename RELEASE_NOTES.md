@@ -1,6 +1,6 @@
-# Aniultimatium — Stable v1.35
+# AniStreamTV — Stable v1.35
 
-Files: **`Aniultimatium.wgt`** (Samsung Tizen, install with Apps2Samsung), **`AniultimatiumLite.wgt`** (Samsung, the Lite edition) and **`Aniultimatium.apk`** (Android TV / Fire TV / Android 5+, install with Downloader or Send Files to TV).
+Files: **`AniStreamTV.wgt`** (Samsung Tizen, install with Apps2Samsung), **`AniStreamTVLite.wgt`** (Samsung, the Lite edition) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+, install with Downloader or Send Files to TV).
 **Redeploy the Cloudflare Worker** (`npx wrangler deploy`) and add the secret **`SPORTSRC_KEY`** (`npx wrangler secret put SPORTSRC_KEY`) if you want the SportSRC source: the licence key stays on the server, never in the app. The hosted TV player page (`/player.html`) is part of the same deploy.
 
 ## What is new in v1.35
@@ -12,7 +12,7 @@ Files: **`Aniultimatium.wgt`** (Samsung Tizen, install with Apps2Samsung), **`An
 - **Redeploy the Cloudflare Worker** (`npx wrangler deploy`) to get the website changes.
 
 ## What was new in v1.34
-- **Subtitles on every movie server.** Servers that report their playback clock (CineSrc, VidFast, VidCore, Videasy and the others in that family) already got AniUltimatium's subtitles. The plain players (the ones that never report a clock) used to say "use the player's CC". They now get the same subtitle rows plus a **Subtitle timer**: press OK on it when the film starts (OK pauses and resumes it, Left goes back 10 s) and the subtitles follow the timer; **Subtitle sync** then fine-tunes by half seconds. It is a timer, not the player's real clock: if you pause or seek inside the player, pause or move the timer too. The movie's own built-in subtitle button still works as before.
+- **Subtitles on every movie server.** Servers that report their playback clock (CineSrc, VidFast, VidCore, Videasy and the others in that family) already got AniStreamTV's subtitles. The plain players (the ones that never report a clock) used to say "use the player's CC". They now get the same subtitle rows plus a **Subtitle timer**: press OK on it when the film starts (OK pauses and resumes it, Left goes back 10 s) and the subtitles follow the timer; **Subtitle sync** then fine-tunes by half seconds. It is a timer, not the player's real clock: if you pause or seek inside the player, pause or move the timer too. The movie's own built-in subtitle button still works as before.
 - **Subtitles button:** dim when subtitles are off, lit with the language tag (EN, JA...) when on; larger icon; clearer subtitle text with a soft shadow.
 - **No clash with XPlayBox:** nothing in this release is named after XPlayBox, the Look setting is unchanged, and the new code adds no new stored settings.
 - **Not done:** the "UltimatiumTube player" is not part of this project (no such player exists in this source), so nothing was changed for it; nothing was tried on a real TV.
@@ -28,14 +28,14 @@ Files: **`Aniultimatium.wgt`** (Samsung Tizen, install with Apps2Samsung), **`An
 - **Redeploy the Worker** and add the secret `FANART_KEY` (`npx wrangler secret put FANART_KEY`) for logos and backgrounds; without it cast and trailers still work.
 
 ## What was new in v1.32
-- **Official notice:** a bar at the top of the app (and the top of the README) says *AniUltimatium apps are officially available on Unlinked, code 9B671025*.
+- **Official notice:** a bar at the top of the app (and the top of the README) says *AniStreamTV apps are officially available on Unlinked, code 9B671025*.
 - **OmniRift is back in the Gamehub** (full app only, not Lite). It is hosted on the website like ClassiCube, so it needs internet; credit to @unboxingdetective. **Licence note:** OmniRift is not MIT and was taken out earlier "until it has a licence"; keep it only if you have the creator's permission. The CC BY-NC-ND head model is not shipped.
-- **Subtitle layers (beta):** when a movie shows two subtitle layers, open the player menu and set **Subtitle layers (beta)** to *Player only*: this removes AniUltimatium's own front layer. The other layer is drawn by the movie site inside its own frame and **cannot be touched** from the app, so if the remaining one is the unwanted one, switch Server instead.
+- **Subtitle layers (beta):** when a movie shows two subtitle layers, open the player menu and set **Subtitle layers (beta)** to *Player only*: this removes AniStreamTV's own front layer. The other layer is drawn by the movie site inside its own frame and **cannot be touched** from the app, so if the remaining one is the unwanted one, switch Server instead.
 - **Anubis bot protection (kit, optional):** Anubis cannot run on Cloudflare Workers, so `deploy/anubis` (Docker + Caddy + policy) puts it in front of the website, and the Worker can refuse the website pages unless they came through it (`npx wrangler secret put ANUBIS_SECRET`). **Nothing changes until you run the Anubis server and set that secret.** The API, player, games and pairing pages stay open on purpose (the TV apps need them), so `/api` itself is not protected by it. Guide: docs/ANUBIS.md.
 - **Not tested on a real TV.**
 
 ## What was new in v1.31
-- **DreamStream** (new sidebar section, not in Lite): opens FlyStream (flystream.net) as its own full page, with its own site, player and controls. AniUltimatium does not scrape, extract streams, use private APIs or touch any protection. **FlyStream refuses to be embedded** (it sends `X-Frame-Options: DENY` and answers framed pages with a decoy), so there is no in-app frame. **Android TV / Fire TV:** the app opens the site as a page, Back returns to the app. **Samsung:** tries the TV's own browser, otherwise a warning and then this window; press Return to come back (on some TVs Return closes the app, start it again and it reopens on DreamStream). "Check this device" shows what is possible. Details and test status: docs/DREAMSTREAM.md.
+- **DreamStream** (new sidebar section, not in Lite): opens FlyStream (flystream.net) as its own full page, with its own site, player and controls. AniStreamTV does not scrape, extract streams, use private APIs or touch any protection. **FlyStream refuses to be embedded** (it sends `X-Frame-Options: DENY` and answers framed pages with a decoy), so there is no in-app frame. **Android TV / Fire TV:** the app opens the site as a page, Back returns to the app. **Samsung:** tries the TV's own browser, otherwise a warning and then this window; press Return to come back (on some TVs Return closes the app, start it again and it reopens on DreamStream). "Check this device" shows what is possible. Details and test status: docs/DREAMSTREAM.md.
 - **Not verified:** the FlyStream page itself could not be rendered from the test machine (403 for a headless browser), and nothing was tested on a real TV.
 
 ## What was new in v1.30

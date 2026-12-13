@@ -1,4 +1,4 @@
-/* DreamStream — FlyStream (https://flystream.net) opened as its own full page: its website, its player, its interface. AniUltimatium reads and copies NOTHING from it:
+/* DreamStream — FlyStream (https://flystream.net) opened as its own full page: its website, its player, its interface. AniStreamTV reads and copies NOTHING from it:
  * no scraping, no stream addresses, no private API, no challenge handling; the browser engine shows the site exactly as it would to any visitor.
  *
  * Why not inside the app (an iframe)? Checked on 28 Nov 2026: a normal request gets "X-Frame-Options: DENY", and a page framed by another site is answered with a DECOY document
@@ -37,7 +37,7 @@
     var v = $('viewDream'), e = env(), mode = pickMode(e); v.innerHTML = '';
     var box = mk('div', 'dr-box', '');
     box.appendChild(mk('div', 'dr-logo', '<span>Dream</span>Stream'));
-    box.appendChild(mk('p', 'dr-lead', 'FlyStream, opened as its own page: its website, its player and its own controls. AniUltimatium only opens it; it does not read, copy or change anything on it.'));
+    box.appendChild(mk('p', 'dr-lead', 'FlyStream, opened as its own page: its website, its player and its own controls. AniStreamTV only opens it; it does not read, copy or change anything on it.'));
     var row = mk('div', 'dr-btns', '');
     row.appendChild(mk('button', 'btn primary focusable', 'Open FlyStream', { a: 'open', v: HOME }));
     row.appendChild(mk('button', 'btn focusable', 'Open the test movie page', { a: 'open', v: TEST }));
@@ -45,13 +45,13 @@
     box.appendChild(row);
     box.appendChild(mk('p', 'dr-state', '<b>On this device:</b> ' + esc(MODE_TEXT[mode])));
     if (warn) {
-      var w = mk('div', 'dr-warn', '<b>This window will go to flystream.net.</b> The site cannot be given a Back button. Press Return on the remote to come back; on some Samsung TVs Return closes the app, then simply start AniUltimatium again.');
+      var w = mk('div', 'dr-warn', '<b>This window will go to flystream.net.</b> The site cannot be given a Back button. Press Return on the remote to come back; on some Samsung TVs Return closes the app, then simply start AniStreamTV again.');
       var wb = mk('div', 'dr-btns', ''); wb.appendChild(mk('button', 'btn primary focusable', 'Continue', { a: 'go', v: warn }));
       wb.appendChild(mk('button', 'btn focusable', 'Cancel', { a: 'cancel' })); w.appendChild(wb);
       box.appendChild(w);
     }
     box.appendChild(mk('div', 'dr-out', '')); box.lastChild.id = 'drOut';
-    box.appendChild(line('Why not inside AniUltimatium? FlyStream does not allow being embedded in another app or site (it answers framed pages with a decoy), so there is no in-app frame. It is shown as a page of its own instead.'));
+    box.appendChild(line('Why not inside AniStreamTV? FlyStream does not allow being embedded in another app or site (it answers framed pages with a decoy), so there is no in-app frame. It is shown as a page of its own instead.'));
     v.appendChild(box);
   }
   function out(lines) { var o = $('drOut'); if (!o) return; o.innerHTML = ''; lines.forEach(function (t) { o.appendChild(line(t)); }); }
@@ -85,7 +85,7 @@
     // Samsung Tizen: ask the TV's own browser first (the app has no permission for this unless the TV allows it); otherwise warn and go in this window
     try {
       var ctl = new root.tizen.ApplicationControl('http://tizen.org/appcontrol/operation/view', url, null, null, null);
-      root.tizen.application.launchAppControl(ctl, null, function () { out(['Opened in the TV’s own browser. Return there closes it and brings you back to AniUltimatium.']); },
+      root.tizen.application.launchAppControl(ctl, null, function () { out(['Opened in the TV’s own browser. Return there closes it and brings you back to AniStreamTV.']); },
         function () { warn = url; paint(); out(['This TV did not open its own browser for the app.']); focusFirst(); });
     } catch (er) { warn = url; paint(); out(['This app is not allowed to start the TV’s browser, so it can only use this window.']); focusFirst(); }
   }

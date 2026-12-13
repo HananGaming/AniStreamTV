@@ -1,6 +1,6 @@
 # Which movie sources open popup ads
 
-Movies and TV shows play inside other sites' players (CineSrc, VidFast, VidCore, Videasy). Some of those players run popup ads. The app tags a source **⚠ Ads** in the Source list and in the player menu when it is known, or has been seen, to open popups. Anime and public-domain films play in Aniultimatium's own player, so they have no third-party page and no popups.
+Movies and TV shows play inside other sites' players (CineSrc, VidFast, VidCore, Videasy). Some of those players run popup ads. The app tags a source **⚠ Ads** in the Source list and in the player menu when it is known, or has been seen, to open popups. Anime and public-domain films play in AniStreamTV's own player, so they have no third-party page and no popups.
 
 ## What was found (16 Oct 2026, static analysis of each player's own scripts)
 

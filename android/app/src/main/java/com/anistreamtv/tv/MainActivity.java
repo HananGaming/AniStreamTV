@@ -1,4 +1,4 @@
-package com.aniultimatium.tv;
+package com.anistreamtv.tv;
 
 import android.app.Activity;
 import android.content.pm.PackageInfo;
@@ -29,7 +29,7 @@ import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /**
- * Android TV / Fire TV / tablet wrapper for the Aniultimatium web app.
+ * Android TV / Fire TV / tablet wrapper for the AniStreamTV web app.
  * The whole app (the same files as the Samsung .wgt) is bundled in assets/ and runs in a WebView. What the wrapper adds:
  *  - the TV launcher entry (leanback banner), a D-pad friendly full-screen window, Back and Menu handling;
  *  - popup blocking: window.open() from the movie players and ad redirects of the top page are stopped, and counted so the app can tag the source;
@@ -37,7 +37,7 @@ import android.widget.FrameLayout;
  */
 public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/index.html";
-    private static final String PLAYER_HOST = "aniultimatium.advaithavinash404.workers.dev";      // the website: only its /player page may replace the app page (Live Sports player, see public/player.html)
+    private static final String PLAYER_HOST = ""   // no hosted /player replacement in AniStreamTV (Live Sports removed); set your own Worker host here if you add one;      // the website: only its /player page may replace the app page (Live Sports player, see public/player.html)
     private volatile boolean adBlockOn;                                // viewer's choice on the player page (default off: some players wait for their own ads and then fail)
     private volatile boolean dreamShown;                                // flystream.net is the current page (DreamStream)
     private volatile boolean playerShown;                              // the hosted player page is the current page (read on WebView's network thread)
@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(false);
         s.setTextZoom(100);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " AniUltimatiumTV/" + versionName() + " (AndroidTV)");
+        s.setUserAgentString(s.getUserAgentString() + " AniStreamTVTV/" + versionName() + " (AndroidTV)");
 
         web.addJavascriptInterface(new Bridge(), "AniNative");
         web.setWebViewClient(new WebViewClient() {

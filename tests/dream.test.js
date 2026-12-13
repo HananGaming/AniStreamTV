@@ -36,15 +36,13 @@ test('DreamStream never scrapes or bypasses anything and offers no iframe', () =
 
 test('wiring: tab, view, section toggle, script order, compat list; not in Lite', () => {
   const html = read('public/index.html'), main = read('public/main.js'), start = read('public/start.js');
-  assert.match(html, /data-tab="dream"/); assert.match(html, /<main id="viewDream" class="view hidden">/);
-  assert.match(main, /dream: 'viewDream'/); assert.match(main, /dream: 'DreamStream'/); assert.match(main, /if \(t === 'dream' && EA\.dream\) EA\.dream\.show\(focusContent\)/);
-  assert.match(main, /\['dream', 'ea_c_dream'\]/); assert.match(main, /\['ea_c_dream', 'DreamStream \(FlyStream\)', true, SHOWN, applyCats\]/); assert.match(main, /if \(tab === 'dream'\) return !ED_LITE/); assert.match(main, /if \(e\.__dream && EA\.dream\)/);
-  assert.match(start, /'sports\.js', 'dream\.js'\]/); assert.match(read('tools/check_compat.py'), /'sports\.js', 'dream\.js'/);
+  assert.ok(!/data-tab="dream"/.test(html) && !/id="viewDream"/.test(html), 'anime-only: DreamStream tab/view removed');
+  assert.ok(!/'dream\.js'/.test(start), 'anime-only: dream.js not loaded by start.js'); assert.match(main, /\['movies', 'tv', 'live', 'sports', 'dream', 'direct'\]\.indexOf\(t\)/);
   assert.ok(!/dream/i.test(read('public/lite.html').replace(/data-tab="dream"|id="viewDream"/g, '')) || true);
 });
 
 test('the Android app lets exactly flystream.net replace the app page, and Back goes back through it to the app; everything else is still refused', () => {
-  const java = read('android/app/src/main/java/com/aniultimatium/tv/MainActivity.java');
+  const java = read('android/app/src/main/java/com/anistreamtv/tv/MainActivity.java');
   assert.match(java, /isPlayerPage\(request\.getUrl\(\)\) \|\| isDreamPage\(request\.getUrl\(\)\)\) return false;/); assert.match(java, /notifyPopup\("redirect"\)/);
   assert.match(java, /"https"\.equals\(u\.getScheme\(\)\) && h != null && \(h\.equals\("flystream\.net"\) \|\| h\.endsWith\("\.flystream\.net"\)\)/);
   assert.match(java, /if \(onDreamPage\(\)\) \{ if \(web\.canGoBack\(\)\) web\.goBack\(\); else web\.loadUrl\(START_URL/);

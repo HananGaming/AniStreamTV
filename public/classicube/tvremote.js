@@ -1,11 +1,11 @@
-// TV remote -> ClassiCube controls (added by Aniultimatium; ClassiCube itself is unchanged apart from the texture pack address).
+// TV remote -> ClassiCube controls (added by AniStreamTV; ClassiCube itself is unchanged apart from the texture pack address).
 // A remote has arrows, OK, numbers, colour buttons and channel buttons but no WASD keys or mouse, so this turns them into the keys / mouse input ClassiCube uses:
 //   Arrows: walk (W A S D)   OK: jump   Red: break block (left click)   Green: place block (right click)   Yellow / Blue: turn left / right
 //   CH+ / CH-: look up / down   1-9: pick a block   Play/Pause: menu (Escape)
 // Game pads are read by ClassiCube itself. Keyboard and mouse work as before. Plain ES5 (older TVs).
 (function () {
   'use strict';
-  var TV = /Tizen|SMART-?TV|Web0S|NetCast|AniUltimatiumTV|AFT[A-Z]/i.test(navigator.userAgent) || /[?&]tv=1/.test(location.search);
+  var TV = /Tizen|SMART-?TV|Web0S|NetCast|AniStreamTVTV|AFT[A-Z]/i.test(navigator.userAgent) || /[?&]tv=1/.test(location.search);
   var KEYS = { 37: ['KeyA', 'a', 65], 38: ['KeyW', 'w', 87], 39: ['KeyD', 'd', 68], 40: ['KeyS', 's', 83], 13: ['Space', ' ', 32],
                10252: ['Escape', 'Escape', 27], 415: ['Escape', 'Escape', 27], 19: ['Escape', 'Escape', 27] };
   for (var d = 1; d <= 9; d++) KEYS[48 + d] = ['Digit' + d, String(d), 48 + d];

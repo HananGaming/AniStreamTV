@@ -51,7 +51,7 @@ test('VAST: picks a progressive https mp4 near 720p, never streaming or http; ma
   assert.strictEqual(S.fillMacros('https://t.example/e?code=[ERRORCODE]', 405), 'https://t.example/e?code=405');
   const sp = fs.readFileSync(path.join(root, 'public/sponsor.js'), 'utf8');
   assert.ok(!/ClickThrough|VideoClicks|JavaScriptResource/.test(sp.replace(/\/\/.*$/gm, '')), 'no click-through, no ad-verification scripts');
-  assert.ok(S.httpsUrl(JSON.parse(fs.readFileSync(path.join(root, 'sponsor.json'), 'utf8')).vast.url));
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(root, 'sponsor.json'), 'utf8')).enabled, false, 'inherited ads disabled in AniStreamTV');
 });
 
 test('skip is allowed after 20 s by default, never later than the ad is long', () => {
@@ -99,7 +99,7 @@ test('Support the app: Settings button, QR for the phone, link comes from sponso
   assert.match(sp, /EA\.qr\(\$\('smQr'\), u\)/);
   assert.match(sp, /it is an ad/);
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sponsor.json'), 'utf8'));
-  assert.ok(S.httpsUrl(cfg.support.url));
+  assert.ok(cfg.enabled === false && !cfg.support, 'no inherited support/ad links ship in AniStreamTV sponsor.json'); assert.match(sp, /raw\.githubusercontent\.com\/HananGaming\/AniStreamTV\/main\/sponsor\.json/);
 });
 
 test('VAST: one creative is used (short ones first), never a mix of two', () => {
@@ -118,7 +118,7 @@ test('video ad relay: web-only page that fetches only the tag from sponsor.json 
   assert.ok(!/=>|`|\blet |\bconst /.test(r), 'plain ES5 for Tizen 4');
   for (const f of ['tools/build_wgt.py', 'tools/build_apk.py']) assert.match(fs.readFileSync(path.join(root, f), 'utf8'), /vastrelay\.html/, f + ' keeps it out of the app package');
   const cfg = JSON.parse(fs.readFileSync(path.join(root, 'sponsor.json'), 'utf8'));
-  assert.ok(S.httpsUrl(cfg.vast.relay));
+  assert.ok(cfg.enabled === false && !cfg.vast, 'no inherited VAST tag/relay in AniStreamTV');
   const sp = fs.readFileSync(path.join(root, 'public/sponsor.js'), 'utf8');
   assert.match(sp, /EA\.stopVideo\(\)/, 'the app player lets go of the TV decoder before the ad');
   assert.ok(!/EA\.lite && EA\.lite\(\)\) return/.test(sp), 'the pause banner is not switched off in Lite mode');

@@ -1,4 +1,5 @@
-const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
+// AniStreamTV: same-origin API by default (Worker serves public/ + /api). Override with Settings -> server only.
+const ANISTREAM_API_URL = "";
 
 (function () {
   'use strict';
@@ -10,7 +11,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
               PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
   var GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural'];
   var IS_SAFARI = /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Tizen|SMART-?TV|Web0S|NetCast/i.test(navigator.userAgent);
-  var IS_TV = /Tizen|SMART-?TV|Web0S|NetCast|AniUltimatiumTV|AFT[A-Z]/i.test(navigator.userAgent);      // AniUltimatiumTV = the Android TV / Fire TV app
+  var IS_TV = /Tizen|SMART-?TV|Web0S|NetCast|AniStreamTVTV|AFT[A-Z]/i.test(navigator.userAgent);      // AniStreamTVTV = the Android TV / Fire TV app
   var ICONS = {
     vol: 'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z', mute: 'M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z',
     pip: 'M19 7h-8v6h8V7zm2-4H3c-1.1 0-2 .9-2 2v14c0 1.1.9 1.98 2 1.98h18c1.1 0 2-.88 2-1.98V5c0-1.1-.9-2-2-2zm0 16.01H3V4.98h18v14.03z',
@@ -56,10 +57,10 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   function prune() { try { ['ea_adseen', 'ea_live_countries', 'ea_am'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) { /* ignore */ } }   // storage full: drop the caches first
 
   // Kinds: 'anime' (AniList), 'movie' and 'tv' (Cinemeta + hosted players). TV episodes are numbered season*1000+episode (S2 E5 = 2005).
-  function isVid(a) { return !!a && (a.kind === 'movie' || a.kind === 'tv'); }
-  function isTv(a) { return !!a && a.kind === 'tv'; }
+  function isVid(a) { return false; }   // AniStreamTV is anime-only: movie/TV items are never created or played
+  function isTv(a) { return false; }
   function modeOf(a) { return a.kind === 'movie' ? 'movies' : a.kind === 'tv' ? 'tv' : 'anime'; }
-  function isHomeTab(t) { return t === 'home' || t === 'movies' || t === 'tv'; }
+  function isHomeTab(t) { return t === 'home'; }
   function tvS(ep) { return Math.floor(ep / 1000) || 1; }
   function tvE(ep) { return ep % 1000 || 1; }
   function epLabel(a, ep) { return isTv(a) ? 'S' + tvS(ep) + ' E' + tvE(ep) : 'EP ' + ep; }
@@ -69,7 +70,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   // Fast mode (stored as ea_lite): no animations / banner rotation, smaller pictures. Default on for the oldest engines (Chromium < 63: Tizen 4)
   var LITE = store.get('ea_lite', null); if (LITE === null) LITE = OLD_ENGINE && CHROME_V > 0 && CHROME_V < 63;
 
-  // AniUltimatium Lite (lite.html / AniultimatiumLite.wgt): no hosted players and no scraped anime; only the viewer's add-ons, public-domain films, IPTV, direct streams and the Gamehub
+  // AniStreamTV Lite (lite.html / AniStreamTVLite.wgt): no hosted players and no scraped anime; only the viewer's add-ons, public-domain films, IPTV, direct streams and the Gamehub
   var ED_LITE = !!window.EA_LITE;
   if (ED_LITE && !/^(best|rand|first|u:)/.test(String(store.get('ea_msrc', 'best')))) store.set('ea_msrc', 'best');
   if (ED_LITE && !store.get('ea_ui_lite2', false)) { store.set('ea_ui', 'modern'); store.set('ea_ui_lite2', true); }      // Lite: side-rail look (the Apple-TV style pill does not suit it)
@@ -262,8 +263,8 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   function apiBase() {
     var custom = (store.get('ea_server', '') || '').trim();
     if (custom) return (/^https?:\/\//i.test(custom) ? custom : 'http://' + custom).replace(/\/+$/, '');
-    if (/^https?:$/.test(location.protocol) && /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(location.hostname)) return location.origin;
-    return VERCEL_API_URL.replace(/\/+$/, '');
+    if (/^https?:$/.test(location.protocol)) return location.origin;   // hosted site: its own Worker is the API
+    return ANISTREAM_API_URL.replace(/\/+$/, '');   // file:// (Tizen wgt): empty = relative /api, needs a local server
   }
   // Stability: every API call has a time limit (a hung connection never leaves the screen waiting forever), and a plain GET gets one more try after a dropped connection or a 502/503/504
   function delay(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
@@ -510,14 +511,14 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (!force && state.cache[m]) return renderHome(state.cache[m]);
     state.hero = []; clearInterval(state.heroTimer);
     skeletonRows();
-    api(m === 'anime' ? { action: 'home' } : m === 'tv' ? { action: 'movies_home', type: 'series' } : { action: 'movies_home' }).then(function (d) {
+    api({ action: 'home' }).then(function (d) {   // anime only
       state.cache[m] = d;
       if (m === state.mode) renderHome(d);
     }).catch(function (e) {
       if (m !== state.mode) return;
       $('rows').innerHTML = '';
-      var unset = VERCEL_API_URL.indexOf('YOUR_VERCEL') === 0;
-      $('homeMsg').innerHTML = esc(unset ? 'Set VERCEL_API_URL in main.js' : 'Could not load ' + (m === 'movies' ? 'movies' : m === 'tv' ? 'TV shows' : 'anime') + ': ' + e.message) +
+      var unset = false;
+      $('homeMsg').innerHTML = esc(unset ? 'Set ANISTREAM_API_URL in main.js' : 'Could not load anime' + ': ' + e.message) +
         '<button class="retry focusable" id="retryHome">Retry</button>';
       if (isHomeTab(state.tab)) setFocus($('retryHome'));
     });
@@ -620,7 +621,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   ];
   if (ED_LITE) GAMES = GAMES.filter(function (g) { return g.id !== 'omnirift'; });        // OmniRift is in the full app only; Lite lists only ClassiCube (BSD)
   function creditOf(g) { return g.credit || (g.title + ' — made by ' + g.by + ' on YouTube · ' + g.link.replace(/^https:\/\/(www\.)?/, '')); }
-  function siteBase() { return /^https?:$/.test(location.protocol) ? '' : VERCEL_API_URL.replace(/\/+$/, ''); }      // the TV / Android app runs from a local file: load games from the website
+  function siteBase() { return /^https?:$/.test(location.protocol) ? '' : ANISTREAM_API_URL.replace(/\/+$/, ''); }      // the TV / Android app runs from a local file: load games from the website
   function renderGames() {
     var g = $('gamesGrid'); if (!g) return; g.innerHTML = '';
     GAMES.forEach(function (x) {
@@ -653,7 +654,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   }
 
   // ======================= Tabs =======================
-  var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewLive', sports: 'viewSports', dream: 'viewDream', schedule: 'viewSchedule', games: 'viewGames', direct: 'viewDirect', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
+  var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewHome', sports: 'viewHome', dream: 'viewHome', schedule: 'viewSchedule', games: 'viewGames', direct: 'viewHome', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
   var TAB_ICON = { home: 'home', movies: 'film', tv: 'tv', live: 'live', sports: 'sports', dream: 'star', schedule: 'cal', games: 'game', direct: 'play', search: 'search', list: 'list', history: 'history', account: 'person', settings: 'gear' };
   function paintTabs() {
     var tabs = document.querySelectorAll('.tab'), names = { direct: 'Direct stream', home: 'Anime', movies: 'Movies', tv: 'TV Shows', live: 'Live TV', sports: 'Sports', dream: 'DreamStream', schedule: 'Schedule', games: 'Gamehub', search: 'Search', list: 'My List', history: 'History', account: auth() ? auth().username : 'Account', settings: 'Settings' };
@@ -667,14 +668,15 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     }
   }
   function showTab(t, focusContent) {
-    var prev = state.tab;
+    if (['movies', 'tv', 'live', 'sports', 'dream', 'direct'].indexOf(t) > -1) t = 'home';   // removed categories never open
+    state.mode = 'anime'; state.smode = 'anime'; var prev = state.tab;
     state.tab = t; state.view = t;
     var trv = $('tour'); if (trv && trv.className === '') { state.tourPrev = t; state.view = 'tour'; }
     if (t === 'home') state.mode = 'anime';
     if (t === 'movies') state.mode = 'movies';
     if (t === 'tv') state.mode = 'tv';
     var shown = VIEW_OF[t];
-    ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewLive', 'viewSports', 'viewDream', 'viewSchedule', 'viewGames', 'viewDirect'].forEach(function (id) {
+    ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewGames'].forEach(function (id) {
       $(id).className = 'view' + (id === shown ? '' : ' hidden');
     });
     $('nav').className = t === 'live' || activeView().scrollTop > 40 ? 'solid' : '';
@@ -698,7 +700,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (t === 'direct') { renderDirect(focusContent); }
     if (t === 'games') { renderGames(); if (focusContent) { var g0 = $('gamesGrid').querySelector('.focusable'); if (g0) setFocus(g0); } }
     if (t === 'account') renderAccount();
-    if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); paintExtras(); paintProf(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = 'Currently using: ' + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + 'Test streams'; $('setReset').innerHTML = 'Reset'; cineSettings(); if (focusContent !== false) setFocus((UI_CINE || ED_LITE ? $('setCustomize').firstChild : $('setApp').firstChild) || $('serverInput')); }
+    if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); paintProf(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = 'Currently using: ' + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + 'Test streams'; $('setReset').innerHTML = 'Reset'; cineSettings(); if (focusContent !== false) setFocus((UI_CINE || ED_LITE ? $('setCustomize').firstChild : $('setApp').firstChild) || $('serverInput')); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
     if (focusContent && t === 'list') { var f = $('listGrid').firstChild; if (f) setFocus(f); }
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
@@ -1162,7 +1164,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     }).catch(function (e) { if (tk === state.token) { wtStop(); state.playFail = true; state.failAt = startAt || 0; pmsg('P2P could not start: ' + (e && e.message || e) + '.   Use a debrid service or a P2P streaming server.   Back: leave', false); } });
   }
   function p2pOn() { return store.get('ea_p2p', true) !== false; }
-  var BUILTIN_P2P = /AniUltimatiumTV\//.test(navigator.userAgent) ? 'http://127.0.0.1:11470' : '';      // the Android TV / Fire TV app has a BitTorrent engine inside, like the Stremio app
+  var BUILTIN_P2P = /AniStreamTVTV\//.test(navigator.userAgent) ? 'http://127.0.0.1:11470' : '';      // the Android TV / Fire TV app has a BitTorrent engine inside, like the Stremio app
   function p2pServer() { var u = (store.get('ea_p2psrv', '') || '').trim(); return u ? (/^https?:\/\//i.test(u) ? u : 'http://' + u).replace(/\/+$/, '') : BUILTIN_P2P; }
   function srcOpts() {
     if (ED_LITE) return [['best', 'Best source', 'asks all your add-ons, checks the best ones'], ['rand', 'Random add-on', 'a different one of your add-ons each time'], ['first', 'First in list', 'your first add-on']].concat(liteStreamList().map(function (x) { return ['u:' + x.url, x.name, 'only this add-on']; }));
@@ -1418,7 +1420,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     pmsg(movie ? 'Finding a stream…' : state.srcSkip.length ? 'Trying more sources… (' + state.srcSkip.length + ' checked)' : 'Finding an English-subbed stream…', true);
     state.srcCtl = !movie && window.AbortController ? new AbortController() : null;                  // Tizen 4 has no AbortController: stale answers are ignored instead
     var usedPre = false;
-    if (ED_LITE && !movie) { pmsg('Not available in AniUltimatium Lite.   Back: leave', false); return; }
+    if (ED_LITE && !movie) { pmsg('Not available in AniStreamTV Lite.   Back: leave', false); return; }
     var lp = ED_LITE ? litePick() : null;
     if (ED_LITE && !lp) { pmsg('None of your add-ons gives streams yet.   Settings → Extra sources → Add-ons: add one such as Torrentio or MediaFusion, or sign in to Stremio from your phone.   Back: leave', false); return; }
     if (lp && lp.url) toast('Source: ' + lp.name);
@@ -1916,12 +1918,12 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (isTv(a)) { var n = tvStep(a, state.ep, 1); if (n) { setProg(a, n, 0, 0); if (store.get('ea_autonext', true) === false) { closePlayer(); toast('Episode finished'); return; } play(a, n, 0); return; } setProg(a, state.ep, 0, 0); closePlayer(); return; }
     removeProg(keyOf(a)); closePlayer();
   }
-  // BETA - subtitle layers: a hosted player draws its own subtitles inside its frame (the app cannot touch those) and AniUltimatium draws one more layer in front of it.
-  // When two layers show the same lines, this removes the front one (AniUltimatium's). Saved on the device; off by default.
+  // BETA - subtitle layers: a hosted player draws its own subtitles inside its frame (the app cannot touch those) and AniStreamTV draws one more layer in front of it.
+  // When two layers show the same lines, this removes the front one (AniStreamTV's). Saved on the device; off by default.
   function hideOverlay() { return state.hideOv === undefined ? (state.hideOv = store.get('ea_ovl_off', false) === true) : state.hideOv; }
   function layerRow() {
-    return { key: 'layers', label: 'Subtitle layers (beta)', value: hideOverlay() ? 'Player only (front layer removed)' : 'Player + AniUltimatium',
-      change: function () { state.hideOv = !hideOverlay(); store.set('ea_ovl_off', state.hideOv); $('embedSubs').textContent = ''; toast('Subtitle layers (beta): ' + (state.hideOv ? 'AniUltimatium\u2019s front layer removed' : 'both layers shown')); } };
+    return { key: 'layers', label: 'Subtitle layers (beta)', value: hideOverlay() ? 'Player only (front layer removed)' : 'Player + AniStreamTV',
+      change: function () { state.hideOv = !hideOverlay(); store.set('ea_ovl_off', state.hideOv); $('embedSubs').textContent = ''; toast('Subtitle layers (beta): ' + (state.hideOv ? 'AniStreamTV\u2019s front layer removed' : 'both layers shown')); } };
   }
   function renderSubs() {
     state.subRaf = requestAnimationFrame(renderSubs);
@@ -2006,20 +2008,17 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     ['ea_recs', 'Recommendations on the home page', true, [[true, 'On'], [false, 'Off']]],
     ['ea_ui', 'Look', 'classic', [['classic', 'Classic · low-end devices'], ['modern', 'Modern · better looking']].slice(0, window.EA_NOVARS ? 1 : 2).concat(window.EA_LITE || window.EA_NOVARS ? [] : [['cine', 'Cinematic · Apple TV style']]), function (v) { UI_MODERN = v === 'modern'; UI_CINE = v === 'cine'; document.body.className = bodyCls(); if (state.hero.length) showHero(state.heroIdx, true); if (state.cache[state.mode]) state.rowsDirty = true; }],
     ['ea_intro', 'Opening animation', true, [[true, 'On'], [false, 'Off']]],
-    ['ea_start', 'Start on', 'home', [['home', 'Anime'], ['movies', 'Movies'], ['tv', 'TV Shows'], ['live', 'Live TV'], ['sports', 'Sports']]],
+    ['ea_start', 'Start on', 'home', [['home', 'Anime']]],
     ['ea_autonext', 'Play the next episode automatically', true, [[true, 'On'], [false, 'Off']]],
     ['ea_autoskip', 'Skip intro, recap and outro automatically', false, [[false, 'Off'], [true, 'On']]],
     ['ea_audio', 'Default audio (anime)', 'sub', [['sub', 'Japanese (sub)'], ['dub', 'English (dub)']], function (v) { state.audioPref = v; }],
     ['ea_q', 'Default quality (anime)', 'auto', QOPTS],
-    ['ea_mq', 'Default quality (movies and TV)', 'auto', [['auto', 'Auto'], ['2160', '4K'], ['1080', '1080p'], ['720', '720p'], ['480', '480p']], function (v) { state.mq = v; }],
-    ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
-    ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]],
-    ['ea_noads', 'Movies and TV: try ad-free sources first', false, [[false, 'Off'], [true, 'On']]]
-  ];
-  if (ED_LITE) APPSET.forEach(function (r) { if (r[0] === 'ea_start') { r[2] = 'movies'; r[3] = [['movies', 'Movies'], ['tv', 'TV Shows'], ['live', 'Live TV'], ['direct', 'Direct stream']]; } });
+        ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
+    ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]]  ];
   // ----- Customize: colour, categories (each can be switched off; at least one stays on), ads -----
-  var CATS = [['home', 'ea_c_anime'], ['movies', 'ea_c_movies'], ['tv', 'ea_c_tv'], ['live', 'ea_c_live'], ['sports', 'ea_c_sports'], ['dream', 'ea_c_dream'], ['games', 'ea_c_games']];
+  var CATS = [['home', 'ea_c_anime'], ['games', 'ea_c_games']];
   function catOn(tab) {
+    if (['movies', 'tv', 'live', 'sports', 'dream', 'direct'].indexOf(tab) > -1) return false;   // anime-only build
     if (tab === 'direct') return ED_LITE;
     if (tab === 'dream') return !ED_LITE && store.get('ea_c_dream', true) !== false;                      // opens an outside website: not in Lite
     if (tab === 'sports') return !ED_LITE && store.get('ea_c_sports', true) !== false;                  // Lite has no hosted players: Matchora's player is one
@@ -2039,11 +2038,6 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   var CUSTOMSET = [
     ['ea_accent', 'Accent colour', 'pink', [['pink', 'Pink'], ['red', 'Red'], ['orange', 'Orange'], ['gold', 'Gold'], ['green', 'Green'], ['teal', 'Teal'], ['cyan', 'Cyan'], ['blue', 'Blue'], ['violet', 'Violet'], ['white', 'White']], applyAccent],
     ['ea_c_anime', 'Anime (and its Schedule)', true, SHOWN, applyCats],
-    ['ea_c_movies', 'Movies', true, SHOWN, applyCats],
-    ['ea_c_tv', 'TV Shows', true, SHOWN, applyCats],
-    ['ea_c_live', 'Live TV (IPTV)', true, SHOWN, applyCats],
-    ['ea_c_sports', 'Live Sports', true, SHOWN, applyCats],
-    ['ea_c_dream', 'DreamStream (FlyStream)', true, SHOWN, applyCats],
     ['ea_c_games', 'Gamehub', true, SHOWN, applyCats],
     ['ea_ads', 'Ads', true, [[true, 'On · supports the app'], [false, 'Off']], function () { if (EA.sponsor && EA.sponsor.hidePause) EA.sponsor.hidePause(); }]
   ];
@@ -2053,9 +2047,9 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var box = $('setApp'); if (!box) return; box.innerHTML = '';
     var LHIDE = { ea_tlang: 1, ea_airbadge: 1, ea_alerts: 1, ea_audio: 1, ea_q: 1, ea_adwarn: 1, ea_noads: 1, ea_autoskip: 1 };
     APPSET.forEach(function (row, i) { if (ED_LITE && LHIDE[row[0]]) return; var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = i; box.appendChild(b); });
-    var c = customSrc(), cb = el('button', 'setr focusable', '<span>Custom movie player</span><b>' + (c ? esc(c.name) : 'None') + '</b>'); cb.__set = 'custom'; if (!ED_LITE) box.appendChild(cb);
+    var c = null;   // anime-only: no custom movie player setting
     if ((UI_CINE || ED_LITE) && cineQ && $('setRail')) cineSearch();
-    $('setCustomHelp').textContent = c ? c.url : 'Add a player of your own with an address like https://player.example/movie/{tmdb} ({imdb} {tmdb} {s} {e} are filled in).';
+    $('setCustomHelp').textContent = '';
   }
 
   // ----- Cinematic settings: categories on the left, the options of one category in the middle, an explanation on the right -----
@@ -2897,7 +2891,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
   // ----- first-run notice (controls) with "Don't show again" -----
   // ----- Navigation tutorial: a few cards with a drawn remote; first start of Lite, and Settings → Tips -----
   var TOUR = [
-    ['Welcome' + (ED_LITE ? ' to AniUltimatium Lite' : ''), ED_LITE ? 'AniUltimatium Lite comes with nothing to watch built in: it plays what you add — your add-ons, your debrid account, your IPTV playlist and your own direct streams. This short tour shows how to get around with the remote.' : 'This short tour shows how to get around with the remote.', ''],
+    ['Welcome' + (ED_LITE ? ' to AniStreamTV Lite' : ''), ED_LITE ? 'AniStreamTV Lite comes with nothing to watch built in: it plays what you add — your add-ons, your debrid account, your IPTV playlist and your own direct streams. This short tour shows how to get around with the remote.' : 'This short tour shows how to get around with the remote.', ''],
     ['Move and select', 'The arrow keys move the white highlight. OK opens or plays what is highlighted. Back (Return) goes one step back; on the first page it asks before closing the app.', 'arrows'],
     ED_LITE ? ['The side menu', 'Press Left until you reach the menu on the left. Up and Down move between pages (Movies, TV Shows, Live TV, Direct stream, Gamehub, Search, Settings…). Right goes back into the page.', 'arrows'] : ['The top bar', 'Press Up until you reach the bar at the top. Left and Right move between pages (Movies, TV Shows, Live TV, Gamehub, Search, Settings…). Down goes back into the page.', 'up'],
     ['The big banner', 'On Play, Left shows the previous title; on View Details, Right shows the next. Down moves to the rows, where Left and Right scroll through the titles.', 'lr'],
@@ -2929,7 +2923,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     var g = $('gate'); if (!g) { g = el('div', ''); g.id = 'gate'; document.body.appendChild(g); }
     if (state.view !== 'gate') state.gatePrev = state.view;
     state.view = 'gate'; clearInterval(state.gPoll);
-    g.innerHTML = '<div class="gbox"><div class="gleft"><div class="gbrand">AniUltimatium <b>Lite</b></div><h1>Connect your add-ons</h1>' +
+    g.innerHTML = '<div class="gbox"><div class="gleft"><div class="gbrand">AniStreamTV <b>Lite</b></div><h1>Connect your add-ons</h1>' +
       '<p>Lite plays only what you add. Scan the code with your phone, sign in to your <b>Stremio</b> account (or send your <b>Nuvio</b> / Stremio add-on addresses) and choose the add-ons to bring here.</p>' +
       '<ol><li>Scan the QR code with your phone camera.</li><li>Sign in to Stremio and tick your add-ons.</li><li>Press <b>Send to my TV</b>. This screen continues by itself.</li></ol>' +
       '<div id="gMsg" class="gmsg">Getting a code…</div><div class="setrow"><button id="gNew" class="btn primary focusable">New code</button><button id="gSkip" class="btn focusable">Skip for now</button></div><div class="gnote">You can connect your add-ons later in Settings → Extra sources → Add-ons.</div></div>' +
@@ -2990,7 +2984,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     else if (state.tab !== firstCat()) showTab(firstCat(), true);                                   // first the first shown category (Anime, unless hidden)
     else askExit();
   }
-  // Back on the first screen: "Exit Aniultimatium?" Yes / No. No is chosen by default and Back means No, so a stray Back never closes the app.
+  // Back on the first screen: "Exit AniStreamTV?" Yes / No. No is chosen by default and Back means No, so a stray Back never closes the app.
   var exitBox = null;
   function canExit() { return !!((IS_TV && window.tizen && tizen.application) || (window.AniNative && AniNative.exit)); }
   function doExit() {
@@ -3001,7 +2995,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     if (exitBox) { exitBox.__close(); return; }
     if (!canExit()) return;                                                                          // a web page cannot close itself
     var prev = state.focusEl, sel = 1;
-    exitBox = el('div', 'exitask', '<div class="ex-box"><h3>Exit Aniultimatium?</h3><p>Are you sure you want to exit?</p><div class="ex-btns"><button class="btn ex-yes">Yes, exit</button><button class="btn ex-no">No</button></div></div>');
+    exitBox = el('div', 'exitask', '<div class="ex-box"><h3>Exit AniStreamTV?</h3><p>Are you sure you want to exit?</p><div class="ex-btns"><button class="btn ex-yes">Yes, exit</button><button class="btn ex-no">No</button></div></div>');
     var yes = exitBox.querySelector('.ex-yes'), no = exitBox.querySelector('.ex-no');
     function paint() { yes.className = 'btn ex-yes' + (sel === 0 ? ' focused' : ''); no.className = 'btn primary ex-no' + (sel === 1 ? ' focused' : ''); }
     function close() { document.removeEventListener('keydown', onKey, true); if (exitBox && exitBox.parentNode) exitBox.parentNode.removeChild(exitBox); exitBox = null; if (prev && document.body.contains(prev)) setFocus(prev, true); }
@@ -3121,7 +3115,7 @@ const VERCEL_API_URL = "https://aniultimatium.advaithavinash404.workers.dev";
     clearTimeout(state.searchTimer);
     state.searchTimer = setTimeout(runSearch, 450);
   });
-  ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewSports', 'viewDream'].forEach(function (id) {
+  ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule'].forEach(function (id) {
     $(id).addEventListener('scroll', function () { $('nav').className = this.scrollTop > 40 ? 'solid' : ''; });
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && state.view === 'player' && !(EA.live && EA.live.playing())) video.pause(); });

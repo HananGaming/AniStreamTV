@@ -146,11 +146,11 @@ test('SportSRC proxy: the key stays on the server, requests are validated, answe
   delete process.env.SPORTSRC_KEY; api.reset(); await assert.rejects(api.call({ type: 'sports' }, { fetch: f }), e => e.status === 503 && /SPORTSRC_KEY/.test(e.message));
   assert.strictEqual((await api.call({ type: 'sports' }, { fetch: f, key: 'u'.repeat(32) })).success, true, 'a viewer\'s own key works without a server key'); assert.strictEqual(calls[calls.length - 1].key, 'u'.repeat(32)); void m;
   api.reset(); await assert.rejects(api.call({ type: 'sports' }, { fetch: f, key: 'bad key!' }), e => e.status === 503, 'a malformed own key is ignored');
-  assert.match(read('api/index.js'), /case 'sportsrc':[\s\S]{0,260}sportsapi\.call\(q, \{ key: req\.headers\['x-sportsrc-key'\] \}\)/); assert.ok(!/0f9d4f3e/.test(read('api/index.js') + read('lib/sportsapi.js') + read('public/providers.js') + read('public/sports.js')), 'the licence key is not in the source');
+  assert.ok(read('api/index.js').includes("'sportsrc'") && /REMOVED_ACTIONS/.test(read('api/index.js')), 'anime-only: sportsrc proxy removed (410)'); assert.ok(!/0f9d4f3e/.test(read('api/index.js') + read('lib/sportsapi.js') + read('public/providers.js') + read('public/sports.js')), 'the licence key is not in the source');
 });
 
 test('wiring: scripts load in order, source chips and remote keys exist, compat list covers the new files, no ES6 in them', () => {
-  assert.match(read('public/start.js'), /'live\.js', 'matchora\.js', 'providers\.js', 'sports\.js', 'dream\.js'\]/); assert.match(read('tools/check_compat.py'), /'matchora\.js', 'providers\.js', 'sports\.js', 'dream\.js'/);
+  assert.ok(!/'live\.js'/.test(read('public/start.js')) && !/'sports\.js'/.test(read('public/start.js')), 'anime-only: live/sports scripts not loaded'); assert.match(read('tools/check_compat.py'), /'matchora\.js', 'providers\.js', 'sports\.js', 'dream\.js'/);
   const s = read('public/sports.js'); assert.match(s, /id=\"spSrc\"/); assert.match(s, /case 'src':/); assert.match(s, /k === 405 \? \{ a: 'src'/, 'yellow key = next source'); assert.match(s, /k === 428\)/); assert.match(s, /k === 427\)/); assert.match(s, /loadStreams\(ev\)/);
   assert.match(s, /fr\.setAttribute\('referrerpolicy', rules\.referrer\)/); assert.ok(!/localStorage|ea_sp_dead/.test(s));
   const strip = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '').replace(/'(?:\\.|[^'\\\n])*'/g, "''");
@@ -200,10 +200,10 @@ test('TV player page: frames only safe https addresses, a remote-driven pointer 
 });
 
 test('TV hand-over: the app opens the hosted player page, remembers the match and reopens it on return; the Android shell lets only that page replace the app', () => {
-  const s = read('public/sports.js'), java = read('android/app/src/main/java/com/aniultimatium/tv/MainActivity.java');
+  const s = read('public/sports.js'), java = read('android/app/src/main/java/com/anistreamtv/tv/MainActivity.java');
   assert.match(s, /if \(onFile\(root\.location\.protocol\) && !S\.noPage\) \{ openPage\(ev, i, url\); return; \}/); assert.match(s, /store\.set\('ea_sp_ret', \{ id: ev\.id, src: prefs\.src\(\), at: Date\.now\(\) \}\)/);
   assert.match(s, /root\.location\.href = playerPage\(EA\.apiBase\(\), list\.slice\(0, 40\), start,/); assert.match(s, /root\.addEventListener\('pageshow'/); assert.match(s, /S\.reopen = String\(ret\.id\)/); assert.match(s, /if \(hit && state\.view === 'sports'\) openSheet\(hit\)/);
-  assert.match(java, /PLAYER_HOST = "aniultimatium\.advaithavinash404\.workers\.dev"/); assert.match(java, /if \(isPlayerPage\(request\.getUrl\(\)\)( \|\| isDreamPage\(request\.getUrl\(\)\))?\) return false;/);
+  assert.match(java, /PLAYER_HOST = ""/, "anime-only: no hosted player replacement"); assert.match(java, /if \(isPlayerPage\(request\.getUrl\(\)\)( \|\| isDreamPage\(request\.getUrl\(\)\))?\) return false;/);
   assert.match(java, /"https"\.equals\(u\.getScheme\(\)\) && PLAYER_HOST\.equals\(u\.getHost\(\)\) && u\.getPath\(\) != null && u\.getPath\(\)\.startsWith\("\/player"\)/);
   assert.match(java, /if \(onPlayerPage\(\) && web\.canGoBack\(\)\) web\.goBack\(\);/);
   assert.match(java, /@JavascriptInterface public boolean tap\(final float x, final float y\)/); assert.match(java, /!onPlayerPage\(\) \|\| x < 0/, 'taps only while the player page is shown'); assert.match(java, /MotionEvent\.ACTION_DOWN[\s\S]*ACTION_UP/);
@@ -227,7 +227,7 @@ test('league filter: leagues are listed with popular ones first, the filter appl
 });
 
 test('Android shell blocks the pop-under / ad networks the players load, on the player page only', () => {
-  const java = read('android/app/src/main/java/com/aniultimatium/tv/MainActivity.java');
+  const java = read('android/app/src/main/java/com/anistreamtv/tv/MainActivity.java');
   assert.match(java, /public WebResourceResponse shouldInterceptRequest[\s\S]{0,200}playerShown && adBlockOn && isAdHost\(request\.getUrl\(\)\.getHost\(\)\)/); assert.match(java, /getBoolean\("adblock", false\)/, 'ad network blocking is a choice, off by default'); assert.match(java, /playerShown = url != null && isPlayerPage\(/);
   const list = /AD_HOSTS = \{([\s\S]*?)\};/.exec(java)[1].match(/"([^"]+)"/g).map(x => x.slice(1, -1));
   for (const h of ['clearonclick.com', 'tonicgoverness.com', 'omg10.com', 'adsco.re', 'xadsmart.com']) assert.ok(list.includes(h), h + ' (seen in the players)');

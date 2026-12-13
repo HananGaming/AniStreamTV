@@ -81,7 +81,7 @@ test('Player upgrade: cross-browser fullscreen, Safari native HLS, mute / speed 
   for (const k of ['k === 74', 'k === 76', 'k === 188', 'k === 190', 'k === 84']) assert.ok(main.includes(k), k);
 });
 
-test('Subtitle layers (beta): the front layer (AniUltimatium\'s) can be removed in hosted players; saved; off by default', () => {
+test('Subtitle layers (beta): the front layer (AniStreamTV\'s) can be removed in hosted players; saved; off by default', () => {
   const main = fs.readFileSync(path.join(__dirname, '..', 'public/main.js'), 'utf8');
   assert.match(main, /label: 'Subtitle layers \(beta\)'/); assert.match(main, /store\.get\('ea_ovl_off', false\) === true/); assert.match(main, /store\.set\('ea_ovl_off', state\.hideOv\)/);
   assert.match(main, /\|\| hideOverlay\(\)\) \{ if \(box\.textContent\) box\.textContent = ''; return; \}/, 'the overlay is cleared and not drawn while removed');

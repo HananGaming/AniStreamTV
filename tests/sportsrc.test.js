@@ -90,5 +90,5 @@ test('input errors: no add-ons, no channel names; the add-on address is checked 
 
 test('api: the sports_sources action is wired to the module', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'api', 'index.js'), 'utf8');
-  assert.match(src, /case 'sports_sources':[\s\S]{0,200}sportsrc\.find\(q\)/); assert.match(src, /const sportsrc = require\('\.\.\/lib\/sportsrc'\)/);
+  assert.ok(src.includes("'sports_sources'") && /REMOVED_ACTIONS/.test(src), 'anime-only: sports_sources removed (410)'); assert.ok(!/require\('\.\.\/lib\/sportsrc'\)/.test(src));
 });

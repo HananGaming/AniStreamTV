@@ -4531,7 +4531,7 @@ function copyTempDouble(ptr) {
       xhr.send();
     }function _interop_AsyncDownloadTexturePack(rawPath) {
       var path = UTF8ToString(rawPath);
-      var url  = 'default.zip';   /* Aniultimatium: texture pack served next to this file (/classicube/default.zip) */
+      var url  = 'default.zip';   /* AniStreamTV: texture pack served next to this file (/classicube/default.zip) */
       Module.setStatus('Downloading textures.. (1/2)');
       
       _fetchTexturePackAsync(url, 

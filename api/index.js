@@ -17,14 +17,6 @@ try {
 } catch (e) { /* not available (e.g. Cloudflare Workers) */ }
 
 const accounts = require('../lib/accounts');
-const movies = require('../lib/movies');
-const cinemeta = require('../lib/cinemeta');
-const extras = require('../lib/extras');
-const addons = require('../lib/addons');
-const lite = require('../lib/lite');
-const sportsrc = require('../lib/sportsrc');
-const sportsapi = require('../lib/sportsapi');
-const debrid = require('../lib/debrid');
 const kitsu = require('../lib/kitsu');
 const verify = require('../lib/verify');
 const subsLib = require('../lib/subs');
@@ -70,7 +62,7 @@ async function anilist(query, variables) {
   return turbo.cached('al:' + hash(body), 5 * 60 * 1000, async () => {
     const d = await fetchJson(ANILIST, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'Aniultimatium/2.3' },
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'User-Agent': 'AniStreamTV/2.3' },
       body,
     });
     if (d.errors) throw new Error(d.errors[0].message);
@@ -697,6 +689,8 @@ async function handle(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'http';
   const origin = `${proto}://${req.headers.host}`;
   try {
+  const REMOVED_ACTIONS = ['movies_home','movies_search','title_extra','tv_meta','lite_sources','movie_sources','debrid_check','sports_sources','sportsrc','thunder_status','addon_check','pair_start','pair_poll','pair_put'];
+  if (REMOVED_ACTIONS.indexOf(q.action) > -1) return send(res, 410, { error: 'Removed in AniStreamTV (anime-only): ' + q.action }, 'no-store');
     switch (q.action) {
       case 'search':
         if (!q.q && !q.genre) return send(res, 400, { error: 'q or genre required' }, 'no-store');
@@ -705,42 +699,7 @@ async function handle(req, res) {
         return send(res, 200, await sources(req, q, origin), 's-maxage=60');
       case 'debug':
         return send(res, 200, await debug(q), 'no-store');
-      // ---- movies (Cinemeta metadata; Stremio addons + Internet Archive streams) ----
-      case 'movies_home':                                  // type=series: TV shows
-        return send(res, 200, await turbo.cached('mh:' + (q.type || ''), 30 * 60 * 1000, () => cinemeta.home(q.type)), 's-maxage=1800');
-      case 'movies_search':
-        if (!q.q) return send(res, 400, { error: 'q required' }, 'no-store');
-        return send(res, 200, { results: await cinemeta.search(q.q, q.type) }, 's-maxage=600');
-      case 'title_extra':                                  // cast, trailers and fanart.tv artwork for one movie page (?id=tt..&type=movie|series)
-        if (!/^tt\d{5,10}$/.test(q.id || '')) return send(res, 400, { error: 'id required' }, 'no-store');
-        return send(res, 200, await turbo.cached('tx:' + q.id + (q.type || ''), 12 * 3600 * 1000, () => extras.titleExtra(q.id, q.type, process.env.FANART_KEY || '')), 's-maxage=43200');
-      case 'tv_meta':
-        if (!/^tt\d+$/.test(q.id || '')) return send(res, 400, { error: 'id required' }, 'no-store');
-        return send(res, 200, await turbo.cached('tvm:' + q.id, 6 * 3600 * 1000, () => cinemeta.seriesMeta(q.id)), 's-maxage=21600');
-      case 'lite_sources': {        // AniUltimatium Lite: the viewer's own add-ons only (lib/lite.js has no hosted players or scrapers)
-        let r; try { r = await lite.sources(q, { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
-        catch (e) { if (e.perAddon) e.data = { perAddon: e.perAddon }; throw e; }
-        const base = r.direct ? { ...finish(r.direct, origin), liteId: r.direct.liteId } : {};
-        return send(res, 200, { ...base, mode: r.direct ? 'direct' : 'p2p', unverified: r.unverified || undefined, list: r.list, chosen: r.chosen, perAddon: r.perAddon, torrents: r.torrents || undefined, ...(r.torrents ? { subtitles: r.subtitles || [] } : {}) }, 'no-store');
-      }
-      case 'movie_sources': {
-        const r = await movies.sources(q, { debrid: debrid.parseAuth(req.headers['x-debrid']) });   // the key is never stored or logged
-        // direct = our own player (best); embeds = hosted iframe players (used when no direct file exists or the user picks it)
-        const base = r.direct ? finish(r.direct, origin) : {};
-        return send(res, 200, { ...base, mode: r.direct ? 'direct' : r.torrents ? 'p2p' : r.thunder ? 'pick' : 'embed', thunder: r.thunder || undefined, embeds: r.embeds, torrents: r.torrents || undefined, ...(r.torrents ? { subtitles: r.subtitles || [] } : {}), tmdb: r.tmdb, addonError: r.addonError || undefined }, 'no-store');
-      }
-      case 'debrid_check': {        // is this debrid API key good? (the key arrives in a header and is not stored)
-        const a = debrid.parseAuth(req.headers['x-debrid']); if (!a) return send(res, 400, { error: 'Missing or malformed key' }, 'no-store');
-        return send(res, 200, await debrid.check(a.p, a.k), 'no-store');
-      }
-      case 'sports_sources':        // Live Sports option A: the match's channels found through the viewer's own add-ons (lib/sportsrc.js)
-        return send(res, 200, await sportsrc.find(q), 'no-store');
-      case 'sportsrc':              // Live Sports source "SportSRC": matches and stream embeds through the server's licence key (lib/sportsapi.js)
-        return send(res, 200, await sportsapi.call(q, { key: req.headers['x-sportsrc-key'] }), 's-maxage=60');
-      case 'thunder_status':
-        return send(res, 200, await movies.thunderStatus(), 'no-store');
-      case 'addon_check':
-        return send(res, 200, await addons.addonInfo(q.url), 'no-store');
+      // AniStreamTV is anime-only: movie/TV/lite/sports/debrid/addon actions were removed (410 below).
       case 'subs':
         return send(res, 200, { subtitles: await subsFor(q, origin).catch(() => []) }, 's-maxage=3600');
       case 'skip':

@@ -9,7 +9,7 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('Worker guard: does nothing without ANUBIS_SECRET; with it, only the website pages need the Anubis header; the API, player, games and pairing stay open', async () => {
   const { guard, needsAnubis } = await import('../worker/guard.mjs');
-  const req = (p, h, m) => new Request('https://aniultimatium.example.workers.dev' + p, { method: m || 'GET', headers: h || {} });
+  const req = (p, h, m) => new Request('https://anistreamtv.example.workers.dev' + p, { method: m || 'GET', headers: h || {} });
   assert.strictEqual(guard(req('/'), {}), null); assert.strictEqual(guard(req('/'), { ANUBIS_SECRET: '' }), null, 'not configured: the site works as before');
   const env = { ANUBIS_SECRET: 's3cret-value' };
   for (const p of ['/', '/index.html', '/lite.html', '/about', '/about.html', '/about-lite.html', '/ABOUT.HTML']) { const r = guard(req(p), env); assert.ok(r && r.status === 403, p + ' is gated'); }
@@ -44,10 +44,10 @@ test('OmniRift is back in the full app only: hosted on the website, credited, no
   assert.match(read('NOTICE.md'), /OmniRift[\s\S]{0,300}not MIT licensed/);
 });
 
-test('"Officially on Unlinked" notice: top bar in the app and at the top of the README', () => {
-  assert.match(read('public/index.html'), /<div id="offBar">AniUltimatium apps are officially available on <b>Unlinked<\/b> &middot; code <b>9B671025<\/b><\/div>/);
+test('no Unlinked claim in the AniStreamTV fork; README badges point at HananGaming/AniStreamTV', () => {
+  assert.ok(!/id="offBar"/.test(read('public/index.html')), 'AniStreamTV fork: no Unlinked claim (that was the original author)');
   assert.match(read('public/lite.html'), /id="offBar"/); assert.match(read('public/styles.css'), /#offBar\{position:fixed;top:0/);
-  assert.match(read('README.md').split('\n').slice(0, 6).join('\n'), /officially available on Unlinked, code: `9B671025`/);
+  assert.ok(/HananGaming\/AniStreamTV/.test(read('README.md').split('\n').slice(0, 8).join('\n')));
 });
 
 test('Browser check (worker/challenge.mjs): inactive without CHALLENGE_SECRET; gates only the website pages; page solves in plain ES5 and the answer is verified; cookie lets pages through', async () => {
@@ -58,7 +58,7 @@ test('Browser check (worker/challenge.mjs): inactive without CHALLENGE_SECRET; g
   const env = { CHALLENGE_SECRET: 'k3y', CHALLENGE_DIFFICULTY: '3' };
   for (const p of ['/api', '/player.html', '/add.html', '/main.js', '/icon.png', '/omnirift/index.html']) assert.strictEqual(await challenge(rq(p), env), null, p);
   const r = await challenge(rq('/lite.html?a=1'), env); assert.strictEqual(r.status, 200); const html = await r.text();
-  assert.match(html, /Checking your browser/); assert.match(html, /AniUltimatium/); assert.ok(!/=>|`|\blet\b|\bconst\b/.test(html.split('<script>')[1]), 'client is plain ES5');
+  assert.match(html, /Checking your browser/); assert.match(html, /AniStreamTV/); assert.ok(!/=>|`|\blet\b|\bconst\b/.test(html.split('<script>')[1]), 'client is plain ES5');
   const tok = /AUCHECK\("([^"]+)",3,"([^"]*)"\)/.exec(html); assert.ok(tok); assert.strictEqual(tok[2], '/lite.html?a=1');
   const ctx = {}; vm.createContext(ctx); vm.runInContext(html.split('<script>')[1].split('</script>')[0], ctx);
   assert.strictEqual(ctx.AUSHA('abc'), crypto.createHash('sha256').update('abc').digest('hex'), 'page SHA-256 is correct');
@@ -82,7 +82,7 @@ test('v1.33: Embed.su and MoviesAPI servers, title_extra (cast, trailers, fanart
   assert.ok(src.indexOf("key: 'vidsrcsu'") < src.indexOf("key: 'embedsu'") && src.indexOf("key: 'embedsu'") < src.indexOf("key: 'vidlink'"), 'last in Auto, before the optional one');
   assert.match(main, /\['embedsu', 'Zenith', 'embed\.su'\], \['moviesapi', 'Nova', 'moviesapi\.club'\]/); assert.match(main, /\|embedsu\|moviesapi\|vidlink\)\$/);
   const { titleExtra } = require('../lib/extras.js'); await assert.rejects(() => titleExtra('bad', 'movie', ''));
-  assert.match(api, /case 'title_extra':[\s\S]{0,400}process\.env\.FANART_KEY/); assert.ok(!/['"`][0-9a-f]{32}['"`]/i.test(api + ex + main), 'no API key is written in the code');
+  assert.ok(/REMOVED_ACTIONS/.test(api) && api.includes("'title_extra'"), 'anime-only: title_extra removed, FANART_KEY no longer read'); assert.ok(!/['"`][0-9a-f]{32}['"`]/i.test(api + ex + main), 'no API key is written in the code');
   assert.match(ex, /assets\\\.fanart\\\.tv/, 'only fanart.tv image hosts are accepted');
   for (const id of ['dLogo', 'dCast', 'dTrailer', 'trailer', 'trailerFrame', 'trailerClose', 'heroLogo']) assert.ok(html.includes('id="' + id + '"'), id);
   assert.match(main, /if \(state\.trailerOn\) \{ closeTrailer\(\); return; \}/); assert.match(main, /youtube-nocookie\.com\/embed\//);

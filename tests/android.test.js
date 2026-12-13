@@ -29,9 +29,9 @@ test('manifest: TV launcher entry, banner, no touchscreen needed, http streams a
 });
 
 test('shell and web app agree on the hooks, the user-agent token and the key codes', () => {
-  const java = read('android/app/src/main/java/com/aniultimatium/tv/MainActivity.java'), main = read('public/main.js'), live = read('public/live.js');
-  assert.match(java, /AniUltimatiumTV\//, 'shell adds the user-agent token');
-  assert.match(main, /AniUltimatiumTV/, 'web app recognises it as a TV');
+  const java = read('android/app/src/main/java/com/anistreamtv/tv/MainActivity.java'), main = read('public/main.js'), live = read('public/live.js');
+  assert.match(java, /AniStreamTVTV\//, 'shell adds the user-agent token');
+  assert.match(main, /AniStreamTVTV/, 'web app recognises it as a TV');
   for (const hook of ['EA_key', 'EA_popup']) { assert.ok(java.includes(hook), 'shell calls ' + hook); assert.ok(main.includes('window.' + hook), 'web app defines ' + hook); }
   assert.ok(java.includes('tizenhwkey') && main.includes("'tizenhwkey'"), 'Back is sent as the hardware-back event the app already handles');
   assert.match(main, /AniNative\.exit/, 'Back at the root closes the app');

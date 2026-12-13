@@ -62,7 +62,7 @@ test('accounts.store on Workers: Durable Object is primary, old KV data is carri
   delete globalThis.__ENV; delete require.cache[require.resolve('../lib/accounts.js')];
 });
 
-test('pairing through the API handler: start, phone puts, TV polls once, wrong code refused, storage limit becomes a clear message', async () => {
+test('AniList linking through the API handler: al_start, phone puts token, TV polls once, wrong code refused, storage limit becomes a clear message (pair_* removed)', async () => {
   const { PairBox } = await import('../worker/pairbox.mjs');
   const st = fakeStorage(), box = new PairBox({ storage: st });
   let broken = false;
@@ -75,17 +75,20 @@ test('pairing through the API handler: start, phone puts, TV polls once, wrong c
     res.json = b => { res.out = JSON.stringify(b); resolve(res); return res; };
     handler({ method: body ? 'POST' : 'GET', query, headers: { host: 'tv.test', 'x-forwarded-proto': 'https' }, body }, res);
   }).then(r => ({ status: r.code || 200, body: r.out ? JSON.parse(r.out) : null }));
-  const s = await call({ action: 'pair_start' });
-  assert.strictEqual(s.status, 200); assert.match(s.body.code, /^[A-Z0-9]{6}$/); assert.strictEqual(s.body.url, 'https://tv.test/add.html');
-  assert.strictEqual((await call({ action: 'pair_poll', code: s.body.code })).body.status, 'waiting');
-  const bad = await call({ action: 'pair_put' }, { code: 'ZZZZZZ', kind: 'm3u', url: 'http://a.b/c.m3u' }); assert.strictEqual(bad.status, 410);
-  const put = await call({ action: 'pair_put' }, { code: s.body.code.toLowerCase(), kind: 'xtream', name: 'X', server: 'host.example:8080', user: 'u', pass: 'p' }); assert.strictEqual(put.status, 200);
-  const got = await call({ action: 'pair_poll', code: s.body.code });
-  assert.strictEqual(got.body.status, 'ok'); assert.deepStrictEqual(got.body.playlist, { type: 'xtream', name: 'X', server: 'host.example:8080', user: 'u', pass: 'p' });
-  assert.notStrictEqual((await call({ action: 'pair_poll', code: s.body.code })).body.status, 'ok', 'handed out once');
+  process.env.ANILIST_CLIENT_ID = '12345';
+  const s = await call({ action: 'al_start' });
+  assert.strictEqual(s.status, 200); assert.match(s.body.code, /^[A-Z0-9]{6}$/); assert.strictEqual(s.body.url, 'https://tv.test/link.html');
+  assert.strictEqual((await call({ action: 'al_poll', code: s.body.code })).body.status, 'waiting');
+  const bad = await call({ action: 'al_put' }, { code: 'ZZZZZZ', token: 't'.repeat(30) }); assert.strictEqual(bad.status, 410);
+  const put = await call({ action: 'al_put' }, { code: s.body.code.toLowerCase(), token: 't'.repeat(30), expiresIn: 3600 }); assert.strictEqual(put.status, 200);
+  const got = await call({ action: 'al_poll', code: s.body.code });
+  assert.strictEqual(got.body.status, 'ok'); assert.strictEqual(got.body.token, 't'.repeat(30));
+  assert.notStrictEqual((await call({ action: 'al_poll', code: s.body.code })).body.status, 'ok', 'handed out once');
+  const gone = await call({ action: 'pair_start' }); assert.strictEqual(gone.status, 410, 'anime-only: IPTV pair_* removed');
   broken = true;
-  const lim = await call({ action: 'pair_start' });
-  assert.strictEqual(lim.status, 503); assert.match(lim.body.error, /daily limit/); assert.match(lim.body.error, /Xtream login/);
+  const lim = await call({ action: 'al_start' });
+  assert.strictEqual(lim.status, 503); assert.match(lim.body.error, /daily limit/);
+  delete process.env.ANILIST_CLIENT_ID;
   delete globalThis.__ENV;
   for (const k of Object.keys(require.cache)) if (/\/(api\/index|lib\/accounts)\.js$/.test(k)) delete require.cache[k];
 });

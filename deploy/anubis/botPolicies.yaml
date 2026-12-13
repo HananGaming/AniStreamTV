@@ -1,4 +1,4 @@
-# Anubis policy for the AniUltimatium website (docs/ANUBIS.md). Format: https://anubis.techaro.lol/docs/admin/policies
+# Anubis policy for the AniStreamTV website (docs/ANUBIS.md). Format: https://anubis.techaro.lol/docs/admin/policies
 # The TV apps and the phone pairing pages talk to the site directly, so these paths are ALLOWED (an Anubis challenge page would break them).
 bots:
   - name: tv-and-phone-api

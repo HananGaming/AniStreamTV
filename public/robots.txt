@@ -1,4 +1,4 @@
-# Aniultimatium — crawlers are welcome on the public pages; the API and the account link page are not for indexing.
+# AniStreamTV — crawlers are welcome on the public pages; the API and the account link page are not for indexing.
 User-agent: *
 Allow: /
 Disallow: /api
@@ -46,4 +46,4 @@ User-agent: Google-Extended
 Allow: /
 Disallow: /api
 
-Sitemap: https://aniultimatium.advaithavinash404.workers.dev/sitemap.xml
+Sitemap: https://anistreamtv.example/sitemap.xml

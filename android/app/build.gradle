@@ -5,10 +5,10 @@ def vName = project.findProperty('appVersionName') ?: '1.7.0-beta.1'
 def vCode = (project.findProperty('appVersionCode') ?: '10701') as int
 
 android {
-    namespace 'com.aniultimatium.tv'
+    namespace 'com.anistreamtv.tv'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.aniultimatium.tv'
+        applicationId 'com.anistreamtv.tv'
         minSdk 21            // Android 5 / Fire OS 5 and newer
         targetSdk 34
         versionCode vCode

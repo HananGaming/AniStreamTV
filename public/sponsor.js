@@ -8,7 +8,7 @@
   if (typeof module === 'object' && module.exports) module.exports = api; else root.SponsorSlot = api;
 })(this, function () {
   'use strict';
-  var CONFIG_URL = 'https://raw.githubusercontent.com/AdvaithAvinash/AniUltimatium/main/sponsor.json';
+  var CONFIG_URL = 'https://raw.githubusercontent.com/HananGaming/AniStreamTV/main/sponsor.json';
   var TTL = 10 * 60 * 1000, PAUSE_MS = 15000;
 
   function httpsUrl(u) { return typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) && u.length < 1000; }
@@ -129,7 +129,7 @@
   function vastUrl() { return cfg && cfg.enabled === true && cfg.vast && httpsUrl(cfg.vast.url) ? cfg.vast.url : null; }
   function adsOn() { return store.get('ea_ads', true) !== false; }                       // Settings -> Customize -> Ads
   function wants(a) {                                                                    // synchronous: the config is fetched at start-up, so a slow network never delays playback
-    if (window.EA_LITE || ad || !cfg || cfg.enabled !== true || !adsOn()) return false;                 // AniUltimatium Lite shows no sponsor videos
+    if (window.EA_LITE || ad || !cfg || cfg.enabled !== true || !adsOn()) return false;                 // AniStreamTV Lite shows no sponsor videos
     return (!!vastUrl() || !!pickVideo(cfg, Date.now(), 0.5)) && due(seen, kindOf(a), a.id, today());
   }
   // ---- VAST 2 / 3 (wrappers followed up to 3 deep). Only the video file and the tracking pixels are used: no click-through, no ad scripts, no verification code is run. ----

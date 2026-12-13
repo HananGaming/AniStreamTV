@@ -1,4 +1,4 @@
-package com.aniultimatium.tv;
+package com.anistreamtv.tv;
 
 import android.util.Log;
 

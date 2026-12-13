@@ -1,4 +1,4 @@
-# Anubis for the AniUltimatium website
+# Anubis for the AniStreamTV website
 
 [Anubis](https://github.com/TecharoHQ/anubis) is a small server that shows visitors a short proof-of-work check ("Making sure you're not a bot") and only then passes them to the real site. It cannot run inside a Cloudflare Worker, so it has to run on a machine you control, **in front of** the Worker.
 
@@ -29,7 +29,7 @@ Optionally set the variable `PUBLIC_URL` (for example `https://sports.example.co
 
 ## 3. Check it
 1. Open `https://<your domain>/` in a browser: the Anubis check appears, then the app.
-2. Open `https://aniultimatium.<...>.workers.dev/` : redirected (or "served through the protected address only").
+2. Open `https://anistreamtv.<...>.workers.dev/` : redirected (or "served through the protected address only").
 3. Open the TV app / pairing page: they work as before (they use `/api` and the pages above).
 
 ## Limits
@@ -38,7 +38,7 @@ Optionally set the variable `PUBLIC_URL` (for example `https://sports.example.co
 - Anubis needs a server (a small VPS is enough). It is not part of Cloudflare.
 
 ## Built-in branded browser check (no server needed)
-If you do not want to run Anubis, the Worker has its own check page (`worker/challenge.mjs`): AniUltimatium's logo, a spinning ring, a progress bar and a small SHA-256 puzzle solved in plain ES5 (works on old TV browsers). A solved check gives a signed cookie for 12 hours, tied to the browser.
+If you do not want to run Anubis, the Worker has its own check page (`worker/challenge.mjs`): AniStreamTV's logo, a spinning ring, a progress bar and a small SHA-256 puzzle solved in plain ES5 (works on old TV browsers). A solved check gives a signed cookie for 12 hours, tied to the browser.
 ```bash
 openssl rand -hex 32 | npx wrangler secret put CHALLENGE_SECRET
 npx wrangler deploy

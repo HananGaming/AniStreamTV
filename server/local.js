@@ -46,7 +46,7 @@ http.createServer(async (req, res) => {
     res.end(data);
   });
 }).listen(PORT, '0.0.0.0', () => {
-  console.log('\nAniultimatium local server running\n');
+  console.log('\nAniStreamTV local server running\n');
   console.log('  Laptop : http://localhost:' + PORT);
   Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal)
     .forEach(i => console.log('  TV     : http://' + i.address + ':' + PORT + '   <- enter this in the TV app: Settings > Stream server'));

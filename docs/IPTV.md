@@ -1,6 +1,6 @@
 # Live TV (IPTV) guide
 
-Aniultimatium's Live TV is a player for **your own** playlist. It does not provide, host or link to paid channels. Free public channel lists (iptv-org, by country, category or language) are offered as a starting point.
+AniStreamTV's Live TV is a player for **your own** playlist. It does not provide, host or link to paid channels. Free public channel lists (iptv-org, by country, category or language) are offered as a starting point.
 
 ## Add a playlist
 | Way | When to use it |

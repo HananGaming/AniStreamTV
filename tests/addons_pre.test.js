@@ -23,21 +23,21 @@ test('Stremio account sign-in runs in the phone browser and reaches the TV throu
   assert.ok(read('wrangler.jsonc').includes('PairBox'));
 });
 
-test('AniUltimatium Lite: own entry page and package, only non-pirate preinstalled add-ons, no hosted players', () => {
+test('AniStreamTV Lite: own entry page and package, only non-pirate preinstalled add-ons, no hosted players', () => {
   const m = read('public/main.js'), mv = read('lib/movies.js');
   assert.ok(/var ED_LITE = !!window\.EA_LITE/.test(m));
   const lite = m.slice(m.indexOf('var PRE = ED_LITE ? ['), m.indexOf('] : [', m.indexOf('var PRE = ED_LITE ? [')));
   ['v3-cinemeta.strem.io', 'watchhub.strem.io', 'opensubtitles-v3.strem.io', 'submaker.elfhosted.com'].forEach(u => assert.ok(lite.includes(u), u));
   ['torrentio', 'comet', 'peerflix', 'publicdomain'].forEach(u => assert.ok(!lite.includes(u), u));
   const lj = read('lib/lite.js'); assert.ok(!/require\('\.\/movies'\)|EMBEDS|vidsrc|2embed|videasy|viaArchive/i.test(lj.replace(/^\/\/.*$/mg, '')), 'lib/lite.js uses no hosted players, scrapers or built-in catalogue');
-  assert.ok(m.includes("action: 'lite_sources'") && read('api/index.js').includes("case 'lite_sources'"));
+  assert.ok(read('api/index.js').includes("'lite_sources'") && /REMOVED_ACTIONS/.test(read('api/index.js')), 'lite_sources removed (410) in anime-only build');
   const lv = read('public/live.js'); assert.ok(lv.includes("window.EA_LITE && o[0] === 'free'"));
   const b = read('tools/build_wgt.py'); assert.ok(b.includes('--lite') && b.includes('AnUltLite1'));
 });
 
 test('Direct stream page, P2P switch (on by default), tutorial and Watch on phone exist', () => {
   const m = read('public/main.js'), h = read('public/index.html');
-  assert.ok(h.includes('id="viewDirect"') && h.includes('id="dPhone"') && h.includes('id="setTour"'));
+  assert.ok(!h.includes('id="viewDirect"'), 'anime-only: no Direct stream page'); assert.ok(h.includes('id="setTour"'));
   assert.ok(/function p2pOn\(\) \{ return store\.get\('ea_p2p', true\) !== false; \}/.test(m));
   assert.ok(/function tourShow\(/.test(m) && /function phoneBoot\(/.test(m) && /function directPlay\(/.test(m));
   assert.ok(m.includes("'\u2714 Fast mode: On'") || m.includes('Fast mode: On'));
@@ -68,7 +68,7 @@ test('ThunderStream is a built-in Server (source), not a preinstalled add-on', (
 test('ThunderStream lets the viewer choose the torrent (list, pick, picker sheet)', () => {
   const m = read('public/main.js'), mv = read('lib/movies.js'), a = read('api/index.js');
   assert.ok(mv.includes('async function viaThunder') && mv.includes('q.pick') && mv.includes("q.list === '1'"));
-  assert.ok(a.includes("r.thunder ? 'pick'") && m.includes('state.thPick') && m.includes('state.thMode'));
+  assert.ok(a.includes("'thunder_status'") && /REMOVED_ACTIONS/.test(a), 'anime-only: thunder_status removed (410)');
 });
 
 test('A torrent that the debrid service does not have cached falls back to normal P2P', () => {
@@ -83,10 +83,10 @@ test('P2P without a streaming server uses WebTorrent inside the page (https, mod
 });
 
 test('The Android app has a built-in BitTorrent engine that the page uses when no streaming server is set', () => {
-  const m = read('public/main.js'), j = read('android/app/src/main/java/com/aniultimatium/tv/TorrentServer.java');
-  assert.ok(m.includes("BUILTIN_P2P = /AniUltimatiumTV") && m.includes("http://127.0.0.1:11470"));
+  const m = read('public/main.js'), j = read('android/app/src/main/java/com/anistreamtv/tv/TorrentServer.java');
+  assert.ok(m.includes("BUILTIN_P2P = /AniStreamTVTV") && m.includes("http://127.0.0.1:11470"));
   assert.ok(j.includes('PORT = 11470') && j.includes('127.0.0.1') && read('android/app/build.gradle').includes('libtorrent4j'));
-  assert.ok(read('android/app/src/main/java/com/aniultimatium/tv/MainActivity.java').includes('new TorrentServer('));
+  assert.ok(read('android/app/src/main/java/com/anistreamtv/tv/MainActivity.java').includes('new TorrentServer('));
 });
 
 test('A dead ThunderStream add-on is reported plainly (message and DOWN label)', () => {
@@ -98,5 +98,5 @@ test('A dead ThunderStream add-on is reported plainly (message and DOWN label)',
 test('ThunderStream asks every source and says DOWN only when none answers', () => {
   const mv = read('lib/movies.js'), m = read('public/main.js');
   assert.ok(mv.includes('THUNDER_SOURCES') && mv.includes('inmax-tmv.onrender.com') && mv.includes('got.every(r => r.status === \'rejected\')'));
-  assert.ok(m.includes("action: 'thunder_status'") && read('api/index.js').includes("case 'thunder_status'"));
+  assert.ok(read('api/index.js').includes("'thunder_status'"), 'anime-only: thunder_status in REMOVED_ACTIONS');
 });

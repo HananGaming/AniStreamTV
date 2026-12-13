@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Send to your TV · Aniultimatium</title>
+<title>Send to your TV · AniStreamTV</title>
 <style>
   :root { --bg: #0e0e0d; --card: #1b1a1a; --text: #f5f4f4; --muted: #a8a5a2; --accent: #ff3d7f; --ok: #3ddc97; --bad: #ff6b6b; --line: #33312f; }
   * { box-sizing: border-box; }
@@ -52,7 +52,7 @@
     <label for="au">Add-on address (Stremio or Nuvio)</label><input id="au" type="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="https://…/manifest.json">
   </div>
   <div id="fS" class="hid">
-    <p style="margin:.2rem 0 .8rem">Sign in to your Stremio account here to bring your add-ons to the TV. Your password goes straight from this page to Stremio; Aniultimatium never sees or stores it.</p>
+    <p style="margin:.2rem 0 .8rem">Sign in to your Stremio account here to bring your add-ons to the TV. Your password goes straight from this page to Stremio; AniStreamTV never sees or stores it.</p>
     <div id="sLogin">
       <label for="sm">Stremio email</label><input id="sm" type="email" autocapitalize="none" autocomplete="username" spellcheck="false">
       <label for="sp">Stremio password</label><input id="sp" type="password" autocomplete="current-password">
@@ -66,7 +66,7 @@
   <label for="nm" id="nmL">Name (optional)</label><input id="nm" maxlength="60" placeholder="My IPTV">
   <button id="go" class="go" type="button">Send to my TV</button>
   <p id="msg"></p>
-  <small>Aniultimatium does not provide channels. Use the playlist or login you got from your own IPTV provider, or pick the free public channels on the TV.</small>
+  <small>AniStreamTV does not provide channels. Use the playlist or login you got from your own IPTV provider, or pick the free public channels on the TV.</small>
 </div>
 <script>
 (function () {
@@ -76,7 +76,7 @@
   var TABS = { xtream: ['tX', 'fX'], m3u: ['tM', 'fM'], debrid: ['tD', 'fD'], addon: ['tA', 'fA'], cinepro: ['tC', 'fN'], stremio: ['tS', 'fS'] };
   function tab(k) { kind = k; Object.keys(TABS).forEach(function (x) { $(TABS[x][0]).className = x === k ? 'on' : ''; $(TABS[x][1]).className = x === k ? '' : 'hid'; }); var pl = k === 'xtream' || k === 'm3u'; $('go').style.display = k === 'stremio' && !got ? 'none' : ''; $('nm').style.display = $('nmL').style.display = pl ? '' : 'none'; }
   Object.keys(TABS).forEach(function (x) { $(TABS[x][0]).onclick = function () { tab(x); }; });
-  if (q.get('lite')) PRE = [['cinemeta', 'Cinemeta'], ['watchhub', 'WatchHub'], ['opensubs', 'OpenSubtitles v3'], ['submaker', 'SubMaker']];   // AniUltimatium Lite
+  if (q.get('lite')) PRE = [['cinemeta', 'Cinemeta'], ['watchhub', 'WatchHub'], ['opensubs', 'OpenSubtitles v3'], ['submaker', 'SubMaker']];   // AniStreamTV Lite
   if (q.get('kind') && TABS[q.get('kind')]) tab(q.get('kind'));
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function stremio(path, body) { return fetch('https://api.strem.io/api/' + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); }).then(function (j) { if (j.error) throw new Error(j.error.message || 'Stremio refused that'); return j.result; }); }

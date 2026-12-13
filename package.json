@@ -1,5 +1,5 @@
 {
-  "name": "aniultimatium",
+  "name": "anistreamtv",
   "version": "1.18.0",
   "private": true,
   "engines": {
@@ -17,21 +17,16 @@
   "devDependencies": {
     "wrangler": "^4.148.0"
   },
-  "description": "Free IPTV player (M3U and Xtream) and English sub & dub anime app for Samsung Tizen, Android TV and Fire TV (and browsers): fast channel browser, TV guide, phone/QR setup, adaptive source ranking, AniList sync.",
-  "homepage": "https://github.com/AdvaithAvinash/AniUltimatium#readme",
+  "description": "Anime-only app (English sub & dub) for Samsung Tizen, Android TV, Fire TV and browsers, with AniList sync. Fork of AniStreamTV with movies, TV shows and IPTV removed.",
+  "homepage": "https://github.com/HananGaming/AniStreamTV#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/AdvaithAvinash/AniUltimatium.git"
+    "url": "git+https://github.com/HananGaming/AniStreamTV.git"
   },
   "bugs": {
-    "url": "https://github.com/AdvaithAvinash/AniUltimatium/issues"
+    "url": "https://github.com/HananGaming/AniStreamTV/issues"
   },
   "keywords": [
-    "iptv",
-    "iptv-player",
-    "m3u",
-    "xtream-codes",
-    "epg",
     "android-tv",
     "fire-tv",
     "samsung",
@@ -47,5 +42,5 @@
     "hls"
   ],
   "license": "MIT",
-  "author": "AdvaithAvinash"
+  "author": "HananGaming"
 }
