@@ -34,7 +34,9 @@ const ANISTREAM_API_URL = "";
     tv: 'M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z',
     live: 'M7.76 16.24C6.67 15.16 6 13.66 6 12s.67-3.16 1.76-4.24l1.42 1.42C8.45 9.9 8 10.9 8 12c0 1.1.45 2.1 1.17 2.83l-1.41 1.41zm8.48 0C17.33 15.16 18 13.66 18 12s-.67-3.16-1.76-4.24l-1.42 1.42C15.55 9.9 16 10.9 16 12c0 1.1-.45 2.1-1.17 2.83l1.41 1.41zM12 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm8 2c0 2.21-.9 4.21-2.35 5.65l1.42 1.42C20.88 17.26 22 14.76 22 12s-1.12-5.26-2.93-7.07l-1.42 1.42C19.1 7.79 20 9.79 20 12zM6.35 6.35L4.93 4.93C3.12 6.74 2 9.24 2 12s1.12 5.26 2.93 7.07l1.42-1.42C4.9 16.21 4 14.21 4 12s.9-4.21 2.35-5.65z',
     heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
-    star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z'
+    star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+    grid: 'M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z',
+    people: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24"><path d="' + ICONS[n] + '"/></svg>'; }
   function $(id) { return document.getElementById(id); }
@@ -654,10 +656,10 @@ const ANISTREAM_API_URL = "";
   }
 
   // ======================= Tabs =======================
-  var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewHome', sports: 'viewHome', dream: 'viewHome', schedule: 'viewSchedule', games: 'viewGames', direct: 'viewHome', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
-  var TAB_ICON = { home: 'home', movies: 'film', tv: 'tv', live: 'live', sports: 'sports', dream: 'star', schedule: 'cal', games: 'game', direct: 'play', search: 'search', list: 'list', history: 'history', account: 'person', settings: 'gear' };
+  var VIEW_OF = { home: 'viewHome', movies: 'viewHome', tv: 'viewHome', live: 'viewHome', sports: 'viewHome', dream: 'viewHome', schedule: 'viewSchedule', genres: 'viewGenres', profiles: 'viewProfiles', games: 'viewHome', direct: 'viewHome', search: 'viewSearch', list: 'viewList', history: 'viewHistory', account: 'viewAccount', settings: 'viewSettings' };
+  var TAB_ICON = { home: 'home', movies: 'film', tv: 'tv', live: 'live', sports: 'sports', dream: 'star', schedule: 'cal', genres: 'grid', profiles: 'people', games: 'game', direct: 'play', search: 'search', list: 'list', history: 'history', account: 'person', settings: 'gear' };
   function paintTabs() {
-    var tabs = document.querySelectorAll('.tab'), names = { direct: 'Direct stream', home: 'Anime', movies: 'Movies', tv: 'TV Shows', live: 'Live TV', sports: 'Sports', dream: 'DreamStream', schedule: 'Schedule', games: 'Gamehub', search: 'Search', list: 'My List', history: 'History', account: auth() ? auth().username : 'Account', settings: 'Settings' };
+    var tabs = document.querySelectorAll('.tab'), names = { direct: 'Direct stream', home: 'Anime', movies: 'Movies', tv: 'TV Shows', live: 'Live TV', sports: 'Sports', dream: 'DreamStream', schedule: 'Schedule', genres: 'Genres', profiles: 'Profiles', search: 'Search', list: 'My List', history: 'History', account: auth() ? auth().username : 'Account', settings: 'Settings' };
     for (var i = 0; i < tabs.length; i++) {
       var t = tabs[i].getAttribute('data-tab');
       tabs[i].innerHTML = ic(TAB_ICON[t]) + '<span class="tl">' + esc(names[t]) + '</span>';
@@ -676,7 +678,7 @@ const ANISTREAM_API_URL = "";
     if (t === 'movies') state.mode = 'movies';
     if (t === 'tv') state.mode = 'tv';
     var shown = VIEW_OF[t];
-    ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewGames'].forEach(function (id) {
+    ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewGenres', 'viewProfiles'].forEach(function (id) {
       $(id).className = 'view' + (id === shown ? '' : ' hidden');
     });
     $('nav').className = t === 'live' || activeView().scrollTop > 40 ? 'solid' : '';
@@ -698,7 +700,8 @@ const ANISTREAM_API_URL = "";
     if (t === 'list') renderList();
     if (t === 'history') renderHistory();
     if (t === 'direct') { renderDirect(focusContent); }
-    if (t === 'games') { renderGames(); if (focusContent) { var g0 = $('gamesGrid').querySelector('.focusable'); if (g0) setFocus(g0); } }
+    if (t === 'genres') { renderGenres(); if (focusContent) { var gc = $('genreChips').querySelector('.chip.on') || $('genreChips').firstChild; if (gc) setFocus(gc); } }
+    if (t === 'profiles') { renderProfiles(); if (focusContent) { var pc = $('profGrid').firstChild || $('profSwitchBtn'); if (pc) setFocus(pc); } }
     if (t === 'account') renderAccount();
     if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); paintProf(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = 'Currently using: ' + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + 'Test streams'; $('setReset').innerHTML = 'Reset'; cineSettings(); if (focusContent !== false) setFocus((UI_CINE || ED_LITE ? $('setCustomize').firstChild : $('setApp').firstChild) || $('serverInput')); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
@@ -706,6 +709,34 @@ const ANISTREAM_API_URL = "";
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
     if (focusContent && t === 'account') setFocus($(auth() ? 'accSync' : 'accUser'));
   }
+  // ======================= Genres =======================
+  function renderGenres() {
+    var ch = $('genreChips'); ch.innerHTML = '';
+    GENRES.forEach(function (g) { var b = el('button', 'chip focusable' + (g === state.genre ? ' on' : ''), esc(g)); b.__genre = g; ch.appendChild(b); });
+    if (!state.genre) { state.genre = GENRES[0]; paintGenreChips(); }
+    var g2 = $('genreGrid'), msg = $('genreMsg'), tk = ++state.token;
+    g2.innerHTML = ''; msg.textContent = 'Loading ' + state.genre + ' anime…';
+    api({ action: 'search', genre: state.genre }).then(function (d) {
+      if (tk !== state.token || state.tab !== 'genres') return;
+      var list = d.results || [];
+      msg.textContent = list.length ? '' : 'No ' + state.genre + ' anime found right now.';
+      list.forEach(function (a) { g2.appendChild(card(a)); });
+    }).catch(function (e) { if (tk === state.token) msg.textContent = 'Could not load genres: ' + e.message; });
+  }
+  function paintGenreChips() { var cs = $('genreChips').children; for (var i = 0; i < cs.length; i++) cs[i].className = 'chip focusable' + (cs[i].__genre === state.genre ? ' on' : '') + (cs[i] === state.focusEl ? ' focused' : ''); }
+
+  // ======================= Profiles =======================
+  function renderProfiles() {
+    var g = $('profGrid'); if (!g || !window.EA_PROF) return; g.innerHTML = '';
+    var cur = EA_PROF.current();
+    EA_PROF.list().forEach(function (p) {
+      var isCur = cur && p.id === cur.id;
+      var c = el('button', 'card prof-card focusable', '<span class="pav big">' + EA_PROF.avatarOf(p) + '</span><b>' + esc(p.name) + '</b><span class="prof-sub">' + (isCur ? 'Current profile' : 'Tap to switch') + (p.pin ? ' · PIN lock' : '') + '</span>');
+      c.__prof = p.id; g.appendChild(c);
+    });
+    var lk = $('profLockBtn'); if (lk) lk.textContent = cur && cur.pin ? 'Turn profile lock off' : 'Turn profile lock on';
+  }
+
   function renderList() {
     var l = store.get('ea_list', []), g = $('listGrid'), f = state.lst || '', ch = $('listChips'), cnt = { '': l.length };
     g.innerHTML = ''; ch.innerHTML = '';
@@ -886,11 +917,11 @@ const ANISTREAM_API_URL = "";
     var cs = $('typeChips').children;
     for (var i = 0; i < cs.length; i++) cs[i].className = 'chip focusable' + (cs[i].__stype === state.smode ? ' on' : '') + (cs[i] === state.focusEl ? ' focused' : '');
     $('chips').style.display = state.smode !== 'anime' ? 'none' : '';
-    $('searchInput').placeholder = state.smode === 'movies' ? 'Search movies…' : state.smode === 'tv' ? 'Search TV shows…' : 'Search anime (English titles)…';
+    $('searchInput').placeholder = 'Search anime (English titles)…';
   }
   function buildChips() {
     var tc = $('typeChips'); tc.innerHTML = '';
-    [['anime', 'Anime'], ['movies', 'Movies'], ['tv', 'TV Shows']].forEach(function (t) { if (!catOn(t[0] === 'anime' ? 'home' : t[0])) return; var b = el('button', 'chip focusable', t[1]); b.__stype = t[0]; tc.appendChild(b); });
+    [['anime', 'Anime']].forEach(function (t) { if (!catOn(t[0] === 'anime' ? 'home' : t[0])) return; var b = el('button', 'chip focusable', t[1]); b.__stype = t[0]; tc.appendChild(b); });
     var c = $('chips'); c.innerHTML = '';
     GENRES.forEach(function (g) {
       var b = el('button', 'chip focusable', esc(g)); b.__genre = g; c.appendChild(b);
@@ -904,7 +935,7 @@ const ANISTREAM_API_URL = "";
     }
   }
   function runSearch() {
-    var q = $('searchInput').value.trim(), g = state.genre, movies = state.smode !== 'anime', mt = state.smode === 'tv' ? { type: 'series' } : {};
+    var q = $('searchInput').value.trim(), g = state.genre, movies = false, mt = {}   // anime-only search;
     var grid = $('searchGrid'), msg = $('searchMsg'), tk = ++state.token;
     grid.innerHTML = '';
     msg.textContent = 'Searching…';
@@ -1994,7 +2025,7 @@ const ANISTREAM_API_URL = "";
   // ----- app settings: one row per setting, OK cycles through the choices -----
   var ACCENTS = { pink: '255,61,127', cyan: '0,200,230', violet: '150,110,255', green: '61,220,151', orange: '255,150,50', red: '235,64,64', blue: '64,132,255', gold: '240,190,50', teal: '20,184,166', white: '230,230,238' };
   function applyAccent() {
-    var k = store.get('ea_accent', 'pink'), rgb = ACCENTS[k] || ACCENTS.pink, p = rgb.split(',');
+    var k = store.get('ea_accent', 'violet'), rgb = ACCENTS[k] || ACCENTS.violet, p = rgb.split(',');
     if (window.EA_setVars) { window.EA_setVars({ '--accent-rgb': rgb, '--accent': 'rgb(' + rgb + ')' }); return; }        // Tizen 3: no CSS variables (novars.js)
     var r = document.documentElement.style; r.setProperty('--accent-rgb', rgb); r.setProperty('--accent', 'rgb(' + rgb + ')');
   }
@@ -2016,9 +2047,9 @@ const ANISTREAM_API_URL = "";
         ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
     ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]]  ];
   // ----- Customize: colour, categories (each can be switched off; at least one stays on), ads -----
-  var CATS = [['home', 'ea_c_anime'], ['games', 'ea_c_games']];
+  var CATS = [['home', 'ea_c_anime']];
   function catOn(tab) {
-    if (['movies', 'tv', 'live', 'sports', 'dream', 'direct'].indexOf(tab) > -1) return false;   // anime-only build
+    if (['movies', 'tv', 'live', 'sports', 'dream', 'direct', 'games'].indexOf(tab) > -1) return false;   // anime-only build
     if (tab === 'direct') return ED_LITE;
     if (tab === 'dream') return !ED_LITE && store.get('ea_c_dream', true) !== false;                      // opens an outside website: not in Lite
     if (tab === 'sports') return !ED_LITE && store.get('ea_c_sports', true) !== false;                  // Lite has no hosted players: Matchora's player is one
@@ -2036,9 +2067,8 @@ const ANISTREAM_API_URL = "";
   }
   var SHOWN = [[true, 'Shown'], [false, 'Hidden']];
   var CUSTOMSET = [
-    ['ea_accent', 'Accent colour', 'pink', [['pink', 'Pink'], ['red', 'Red'], ['orange', 'Orange'], ['gold', 'Gold'], ['green', 'Green'], ['teal', 'Teal'], ['cyan', 'Cyan'], ['blue', 'Blue'], ['violet', 'Violet'], ['white', 'White']], applyAccent],
+    ['ea_accent', 'Accent colour', 'violet', [['pink', 'Pink'], ['red', 'Red'], ['orange', 'Orange'], ['gold', 'Gold'], ['green', 'Green'], ['teal', 'Teal'], ['cyan', 'Cyan'], ['blue', 'Blue'], ['violet', 'Violet'], ['white', 'White']], applyAccent],
     ['ea_c_anime', 'Anime (and its Schedule)', true, SHOWN, applyCats],
-    ['ea_c_games', 'Gamehub', true, SHOWN, applyCats],
     ['ea_ads', 'Ads', true, [[true, 'On · supports the app'], [false, 'Off']], function () { if (EA.sponsor && EA.sponsor.hidePause) EA.sponsor.hidePause(); }]
   ];
   function setLabel(row) { var cur = store.get(row[0], row[2]), o = row[3].filter(function (x) { return String(x[0]) === String(cur); })[0]; return o ? o[1] : String(cur); }
@@ -2066,7 +2096,6 @@ const ANISTREAM_API_URL = "";
     ea_autonext: 'When an episode ends, the next one starts by itself after a short countdown.',
     ea_autoskip: 'Jumps over openings and endings when the player knows where they are.',
     ea_hero: 'The big banner at the top changes title every few seconds. Off keeps it still and saves power.',
-    ea_noads: 'Movies and TV try the sources with fewer popups before the others.',
   };
   var cineGroup = 0, cineQ = '';
   function cineSearch() {                                                         // Cinematic settings search: while something is typed, every matching option from every category is listed
@@ -2160,7 +2189,7 @@ const ANISTREAM_API_URL = "";
     if (k === 'switch') { EA_PROF.switchTo(); return; }
     if (k === 'lock') { var p = EA_PROF.current(); if (p.pin) EA_PROF.clearPin(function () { toast('Profile lock off'); paintProf(); }); else EA_PROF.setPin(function () { toast('Profile lock on'); paintProf(); }); return; }
     if (k === 'padd') { if (EA_PROF.list().length >= 6) { toast('Up to 6 profiles — remove one first'); return; } EA_PROF.add(); return; }
-    if (k === 'pman') { EA_PROF.manage(function () { paintProf(); var b = $('setProf').querySelector('button'); if (b) setFocus(b); }); return; }
+    if (k === 'pman') { EA_PROF.manage(function () { paintProf(); if (state.tab === 'profiles') renderProfiles(); else { var b = $('setProf') && $('setProf').querySelector('button'); if (b) setFocus(b); } }); return; }
     if (k === 'pdel' && EA_PROF.removeCurrent) { EA_PROF.removeCurrent(); return; }
     if (k === 'pdel') {
       if (!state.pdelAsk) { state.pdelAsk = true; paintProf(); clearTimeout(state.pdelT); state.pdelT = setTimeout(function () { state.pdelAsk = false; paintProf(); }, 4000); return; }
@@ -2829,7 +2858,12 @@ const ANISTREAM_API_URL = "";
     if (e.id === 'dList') { toggleList(state.anime); paintDetailButtons(); return; }
     if (e.id === 'dStatus') { var cs = statusOf(state.anime), nx = ST_CYCLE[(ST_CYCLE.indexOf(cs) + 1) % ST_CYCLE.length]; setStatus(state.anime, nx); paintDetailButtons(); toast('Marked ' + ST_LABEL[nx]); return; }
     if (e.__lst !== undefined) { state.lst = e.__lst; renderList(); var again = $('listChips').querySelectorAll('.chip'); for (var q = 0; q < again.length; q++) if (again[q].__lst === e.__lst) setFocus(again[q]); return; }
-    if (e.__genre !== undefined) { state.genre = state.genre === e.__genre ? '' : e.__genre; paintChips(); runSearch(); return; }
+    if (e.__prof !== undefined) { if (window.EA_PROF) EA_PROF.open(e.__prof); return; }
+    if (e.id === 'profSwitchBtn') { if (window.EA_PROF) EA_PROF.switchTo(); return; }
+    if (e.id === 'profAddBtn') { profAct('padd'); return; }
+    if (e.id === 'profLockBtn') { profAct('lock'); renderProfiles(); return; }
+    if (e.id === 'profManageBtn') { profAct('pman'); return; }
+    if (e.__genre !== undefined) { state.genre = state.genre === e.__genre ? '' : e.__genre; if (state.tab === 'genres') renderGenres(); else { paintChips(); runSearch(); } return; }
     if (e.__season !== undefined) { state.tvSeason = e.__season; renderEpisodes(); setFocus($('dRanges').children[e.__season]); return; }
     if (e.__set !== undefined) { if (e.__set === 'custom') editCustomSource(); else cycleAppSetting(e.__set); return; }
     if (e.__feed && EA.feed) { EA.feed.activate(e); return; }
@@ -2893,7 +2927,7 @@ const ANISTREAM_API_URL = "";
   var TOUR = [
     ['Welcome' + (ED_LITE ? ' to AniStreamTV Lite' : ''), ED_LITE ? 'AniStreamTV Lite comes with nothing to watch built in: it plays what you add — your add-ons, your debrid account, your IPTV playlist and your own direct streams. This short tour shows how to get around with the remote.' : 'This short tour shows how to get around with the remote.', ''],
     ['Move and select', 'The arrow keys move the white highlight. OK opens or plays what is highlighted. Back (Return) goes one step back; on the first page it asks before closing the app.', 'arrows'],
-    ED_LITE ? ['The side menu', 'Press Left until you reach the menu on the left. Up and Down move between pages (Movies, TV Shows, Live TV, Direct stream, Gamehub, Search, Settings…). Right goes back into the page.', 'arrows'] : ['The top bar', 'Press Up until you reach the bar at the top. Left and Right move between pages (Movies, TV Shows, Live TV, Gamehub, Search, Settings…). Down goes back into the page.', 'up'],
+    ED_LITE ? ['The side menu', 'Press Left until you reach the menu on the left. Up and Down move between pages (Anime, Genres, Schedule, Profiles, Search, Settings…). Right goes back into the page.', 'arrows'] : ['The top bar', 'Press Up until you reach the bar at the top. Left and Right move between pages (Anime, Genres, Schedule, Profiles, Search, Settings…). Down goes back into the page.', 'up'],
     ['The big banner', 'On Play, Left shows the previous title; on View Details, Right shows the next. Down moves to the rows, where Left and Right scroll through the titles.', 'lr'],
     ['Settings', 'Categories are on the left, their options in the middle, and an explanation on the right. Right enters a category, Left goes back to the list. The search box at the top finds any setting.', 'lr'],
     ['Your add-ons and sources', ED_LITE ? 'Next you connect your Stremio or Nuvio add-ons with a QR code. When you press Play, Lite picks one of your add-ons at random; press Up in the player (or use Source on the title page) to pick another, or the first in your list.' : 'Settings → Extra sources → Add-ons → Send from phone. Scan the QR code and sign in to your Stremio account on the phone to bring your add-ons, or switch the preinstalled ones on and off here.', 'ok'],
@@ -3115,7 +3149,7 @@ const ANISTREAM_API_URL = "";
     clearTimeout(state.searchTimer);
     state.searchTimer = setTimeout(runSearch, 450);
   });
-  ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule'].forEach(function (id) {
+  ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewGenres', 'viewProfiles'].forEach(function (id) {
     $(id).addEventListener('scroll', function () { $('nav').className = this.scrollTop > 40 ? 'solid' : ''; });
   });
   document.addEventListener('visibilitychange', function () { if (document.hidden && state.view === 'player' && !(EA.live && EA.live.playing())) video.pause(); });

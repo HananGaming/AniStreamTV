@@ -22,11 +22,9 @@ test('OmniRift files are on the site: the game page, the remote adapter and ever
 
 test('Gamehub in the app: card + full-screen frame with gamepad/autoplay/fullscreen and the creator credit; can be hidden; not in the app packages', () => {
   const main = read('public/main.js'), html = read('public/index.html');
-  assert.match(html, /<iframe id="gameFrame"[^>]*allow="gamepad; autoplay; fullscreen"/);
-  assert.match(html, /data-tab="games"/);
+  assert.ok(!/data-tab="games"/.test(html) && !/id="viewGames"/.test(html) && !/id="gameFrame"/.test(html), 'AniStreamTV: Gamehub section removed from the app'); assert.match(main, /'dream', 'direct'\]\.indexOf\(t\)/);
   assert.match(main, /by: '@unboxingdetective', link: 'https:\/\/www\.youtube\.com\/@unboxingdetective'/);
   assert.match(main, /' — made by ' \+ g\.by \+ ' on YouTube · '/);
-  assert.match(main, /\['ea_c_games', 'Gamehub', true, SHOWN, applyCats\]/);
   assert.match(main, /if \(state\.view === 'game'\) \{ gameBack\(\); return; \}/, 'Back pauses, Back again leaves');
   assert.match(main, /if \(now - \(state\.gameBackAt \|\| 0\) < 2500\) \{ state\.gameBackAt = 0; closeGame\(\); return; \}/);
   assert.match(read('tools/build_wgt.py'), /WEB_ONLY_DIRS = \{"omnirift", "classicube"\}/);

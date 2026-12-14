@@ -7,14 +7,14 @@
   <meta name="10630b4d5a4964e45604d8878c8a03217b62a0e5" content="10630b4d5a4964e45604d8878c8a03217b62a0e5" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f0e0e">
+<meta name="theme-color" content="#0c0a18">
 <title>AniStreamTV — Anime app for Samsung, Android TV and browsers</title>
 <meta name="description" content="Watch anime (English sub and dub) on Samsung Tizen, Android TV, Fire TV and in any browser. Free, open-source and remote-friendly, with AniList sync.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="keywords" content="anime app, English dub anime, English sub anime, AniList, Samsung Tizen, Android TV, Fire TV, anime streaming">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AniStreamTV">
-<meta property="og:title" content="AniStreamTV: Anime, Movie, TV Show &amp; IPTV App for Samsung &amp; Android TV">
+<meta property="og:title" content="AniStreamTV: English sub &amp; dub anime app for Samsung &amp; Android TV">
 <meta property="og:description" content="Watch anime (English sub and dub) on Samsung Tizen, Android TV, Fire TV and in any browser. Free, open-source and remote-friendly, with AniList sync.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AniStreamTV — English sub &amp; dub anime app for Samsung Tizen TVs">
@@ -48,16 +48,17 @@
 <noscript><main style="font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#f6f6f6;background:#0f0e0e">
 <h1>AniStreamTV — English sub &amp; dub anime app for Samsung Tizen TVs</h1>
 <p>Free, open-source anime streaming app built for Samsung Tizen smart TVs (2018 / Tizen 4.0 and newer), with English subtitles, English dub, remote-first controls, automatic source switching and AniList sync. It also runs in any browser — enable JavaScript to use it here.</p>
-<p><a style="color:#ff3d7f" href="/about">About, install guide and FAQ</a> · <a style="color:#ff3d7f" href="https://github.com/HananGaming/AniStreamTV">GitHub (AniStreamTV)</a></p>
+<p><a style="color:#966eff" href="/about">About, install guide and FAQ</a> · <a style="color:#966eff" href="https://github.com/HananGaming/AniStreamTV">GitHub (AniStreamTV)</a></p>
 </main></noscript>
 <div id="app">
   <header id="nav">
-    <div class="brand"><img src="logo.svg" alt="" class="logo"><span class="bt">Ani<b>Ultimatium</b></span></div>
+    <div class="brand"><img src="logo.svg" alt="" class="logo"><span class="bt">Ani<b>Stream</b>TV</span></div>
     <nav id="tabs">
       <button class="tab focusable" data-tab="home"></button>
       <button class="tab focusable" data-tab="schedule"></button>
-      <button class="tab focusable" data-tab="games"></button>
-      <button class="tab focusable" data-tab="search"></button>
+      <button class="tab focusable" data-tab="genres"></button>
+      <button class="tab focusable" data-tab="profiles"></button>
+            <button class="tab focusable" data-tab="search"></button>
       <button class="tab focusable" data-tab="list"></button>
       <button class="tab focusable" data-tab="history"></button>
       <button class="tab focusable" data-tab="account"></button>
@@ -115,10 +116,23 @@
   </main>
 
 
-  <main id="viewGames" class="view hidden">
-    <div class="pagehead"><h2>Gamehub</h2></div>
-    <p class="hint gh-lead">Games you can play right here. They load from the internet; a game pad works too.</p>
-    <div id="gamesGrid" class="gh-grid"></div>
+
+  <main id="viewGenres" class="view hidden">
+    <div class="pagehead"><h2>Genres</h2></div>
+    <div id="genreChips" class="chips"></div>
+    <div id="genreMsg" class="msg"></div>
+    <div id="genreGrid" class="cards"></div>
+  </main>
+
+  <main id="viewProfiles" class="view hidden">
+    <div class="pagehead"><h2>Profiles</h2></div>
+    <div id="profGrid" class="cards prof-grid"></div>
+    <div class="setrow prof-actions">
+      <button id="profSwitchBtn" class="btn focusable">Switch profile</button>
+      <button id="profAddBtn" class="btn focusable">Add a profile</button>
+      <button id="profLockBtn" class="btn focusable">Profile lock</button>
+      <button id="profManageBtn" class="btn focusable">Manage profiles</button>
+    </div>
   </main>
 
   <main id="viewHistory" class="view hidden">
@@ -248,11 +262,6 @@
       <div id="dEps"></div>
       <div id="dMore"></div>
     </div>
-  </section>
-
-  <section id="gameView" class="hidden">
-    <iframe id="gameFrame" title="Game" allow="gamepad; autoplay; fullscreen" allowfullscreen></iframe>
-    <div id="gameBar"><button id="gameExit" class="focusable">&#9664; Back: leave the game</button><span id="gameCredit"></span></div>
   </section>
 
   <section id="spSheet" class="hidden"><div id="spSheetBox"></div></section>

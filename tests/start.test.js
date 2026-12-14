@@ -53,7 +53,7 @@ test('profiles can be added and removed: Manage profiles on the picker, Remove a
 test('Customize: colours, each category can be hidden (one always stays), ads switch', () => {
   const main = read('public/main.js'), sp = read('public/sponsor.js'), html = read('public/index.html');
   assert.match(html, /id="setCustomize"/);
-  for (const k of ['ea_accent', 'ea_c_anime', 'ea_c_games', 'ea_ads']) assert.ok(main.includes("['" + k + "'"), k);
+  for (const k of ['ea_accent', 'ea_c_anime', 'ea_ads']) assert.ok(main.includes("['" + k + "'"), k);
   assert.match(main, /Keep at least one category on/);
   assert.match(main, /tabs\[i\]\.className = 'tab' \+ \(on \? ' focusable' : ''\)/, 'a hidden tab cannot be reached with the remote');
   assert.match(sp, /\|\| !adsOn\(\)\) return false;/, 'the ads switch stops the pre-roll');

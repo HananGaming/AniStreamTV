@@ -15,11 +15,11 @@ Android TV, Fire TV and in any browser, with AniList sync.
 
 ## Features
 
-- Anime home (hero + shelves), search, genres, details, episode listings
+- Anime home (hero + shelves), search, Genres section, details, episode listings
 - Player with quality/audio/subtitle/source picking, skip intro, resume
 - Continue Watching, history, My List, anime Schedule (airing)
 - AniList account linking by QR/code (see below), list/progress sync
-- Gamehub, profiles with PIN, three looks (Classic / Modern / Cinematic)
+- Profiles section with PIN lock, three looks (Classic / Modern / Cinematic)
 - Remote/keyboard friendly; runs on old Tizen engines (Chromium 56+)
 
 Removed in this fork: Movies, TV Shows, Live TV (IPTV/M3U/Xtream), Live

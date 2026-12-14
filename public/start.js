@@ -149,7 +149,7 @@
   function intro(done, light) {
     var r = ensureRoot(), fin = false;
     r.innerHTML = '<div class="in-bloom"></div><div class="in-wrap' + (light ? ' light' : '') + '"><div class="in-logo"><svg class="in-ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56"/></svg><img src="logo.svg" alt=""></div>' +
-      '<div class="in-word"><span class="w1">' + letters('ANI') + '</span><span class="w2">' + letters('ULTIMATIUM') + '</span></div><div class="in-tag">Anime · Movies · Live TV</div></div>';
+      '<div class="in-word"><span class="w1">' + letters('ANI') + '</span><span class="w2">' + letters('STREAM') + '</span><span class="w3">' + letters('TV') + '</span></div><div class="in-tag">Anime · Sub · Dub</div></div>';
     set('ea_ifail', (get('ea_ifail', 0) | 0) + 1);                                      // cleared when the animation ends: if the page dies during it, the next start uses a lighter one (then none)
     function end() { if (fin) return; fin = true; clearTimeout(t); set('ea_ifail', 0); active = null; r.className = 'out'; setTimeout(function () { r.innerHTML = ''; done(); }, 260); }
     var t = setTimeout(end, 3300);
@@ -323,6 +323,11 @@
     list: profiles, avatar: avatar, avatarOf: avatarOf, avatars: AV, lowEnd: LOWEND,
     current: function () { return byId((window.EA_PROFILE || {}).id) || profiles()[0] || null; },
     switchTo: function () { picker(function (id) { set('ea_profile', id); try { sessionStorage.setItem('ea_switch', '1'); } catch (e) { /* ignore */ } location.reload(); }, { cancel: function () { closeRoot(); } }); },
+    open: function (id) {                                                          // the Profiles tab: switch straight to the profile that was tapped (its PIN is asked when it has one)
+      var p = byId(id); if (!p || id === (window.EA_PROFILE || {}).id) return;
+      function go() { set('ea_profile', id); try { sessionStorage.setItem('ea_switch', '1'); } catch (e) { /* ignore */ } location.reload(); }
+      if (p.pin) askPin(p, go, function () { closeRoot(); }); else go();
+    },
     removeCurrent: function () { var p = this.current(); if (p) confirmRemove(p, function () { closeRoot(); }, function () { closeRoot(); }); },
     manage: function (done) { picker(function (id) { set('ea_profile', id); try { sessionStorage.setItem('ea_switch', '1'); } catch (e) { /* ignore */ } location.reload(); }, { edit: true, only: true, cancel: function () { closeRoot(); if (done) done(); }, removed: function () { if (done) done(); } }); },
     add: function () { createFlow({ first: false, cancel: function () { closeRoot(); } }, function (id) { set('ea_profile', id); try { sessionStorage.setItem('ea_switch', '1'); } catch (e) { /* ignore */ } location.reload(); }); },

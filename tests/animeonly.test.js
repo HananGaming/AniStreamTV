@@ -10,11 +10,11 @@ const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
 test('frontend: no movie/TV/live/sports/dream/direct tabs or views, anime tabs remain', () => {
   const html = read('public/index.html'), main = read('public/main.js'), start = read('public/start.js');
-  for (const t of ['movies', 'tv', 'live', 'sports', 'dream', 'direct'])
+  for (const t of ['movies', 'tv', 'live', 'sports', 'dream', 'direct', 'games'])
     assert.ok(!html.includes('data-tab="' + t + '"'), 'no ' + t + ' tab');
-  for (const v of ['viewLive', 'viewSports', 'viewDream', 'viewDirect'])
+  for (const v of ['viewLive', 'viewSports', 'viewDream', 'viewDirect', 'viewGames'])
     assert.ok(!html.includes('id="' + v + '"'), 'no ' + v);
-  for (const t of ['home', 'schedule', 'games', 'search', 'list', 'history', 'account', 'settings'])
+  for (const t of ['home', 'schedule', 'genres', 'profiles', 'search', 'list', 'history', 'account', 'settings'])
     assert.ok(html.includes('data-tab="' + t + '"'), t + ' tab kept');
   assert.ok(!/'live\.js'|'sports\.js'|'dream\.js'|'iptv\.js'/.test(start), 'removed scripts are not loaded');
   assert.match(main, /function isVid\(a\) \{ return false; \}/);
@@ -55,4 +55,13 @@ test('AniList flow preserved end to end (link page, implicit OAuth, GraphQL sync
   assert.match(main, /SaveMediaListEntry/);
   assert.match(main, /DeleteMediaListEntry/);
   assert.match(main, /query\{Viewer\{id name/);
+});
+
+test('Genres + Profiles sections exist and are wired; Gamehub tab gone', () => {
+  const html = read('public/index.html'), main = read('public/main.js');
+  assert.match(html, /id="viewGenres"/); assert.match(html, /id="viewProfiles"/); assert.match(html, /id="genreChips"/); assert.match(html, /id="profGrid"/);
+  assert.match(main, /function renderGenres\(\)/); assert.match(main, /function renderProfiles\(\)/);
+  assert.match(main, /action: 'search', genre: state\.genre/);
+  assert.match(main, /EA_PROF\.switchTo\(\)/);
+  assert.ok(!/data-tab="games"/.test(html));
 });
