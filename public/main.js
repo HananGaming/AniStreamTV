@@ -9,7 +9,7 @@ const ANISTREAM_API_URL = "";
   function isBackKey(k) { return BACKS.indexOf(k) > -1; }
   var KEY = { UP: 38, DOWN: 40, LEFT: 37, RIGHT: 39, ENTER: 13, BACK: 10009, ESC: 27, BKSP: 8, SPACE: 32,
               PLAY: 415, PAUSE: 19, PLAYPAUSE: 10252, STOP: 413, FF: 417, RW: 412 };
-  var GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror', 'Mystery', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural'];
+  var GENRES = ['Action', 'Adventure', 'Comedy', 'Drama', 'Ecchi', 'Fantasy', 'Horror', 'Mahou Shoujo', 'Mecha', 'Music', 'Mystery', 'Psychological', 'Romance', 'Sci-Fi', 'Slice of Life', 'Sports', 'Supernatural', 'Thriller'];
   var IS_SAFARI = /Safari\//.test(navigator.userAgent) && !/Chrome|Chromium|CriOS|Android|Tizen|SMART-?TV|Web0S|NetCast/i.test(navigator.userAgent);
   var IS_TV = /Tizen|SMART-?TV|Web0S|NetCast|AniStreamTVTV|AFT[A-Z]/i.test(navigator.userAgent);      // AniStreamTVTV = the Android TV / Fire TV app
   var ICONS = {
@@ -413,9 +413,10 @@ const ANISTREAM_API_URL = "";
         return out;
       }, function (e) { if (hc && hc.d && hc.d.rows) return hc.d; throw e; });          // AniList busy: last home page is better than an error
     }
-    var term = p.action === 'search' ? p.q : '', genre = p.action === 'search' ? p.genre : '';
-    return aniQuery('query($s:String,$g:String,$sort:[MediaSort]){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,sort:$sort,isAdult:false){' + AL_F + '}}}',
-      { s: term || undefined, g: genre || undefined, sort: [term ? 'SEARCH_MATCH' : (p.action === 'trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC')] }).then(function (d) {
+    var term = p.action === 'search' ? p.q : '', genre = p.action === 'search' ? p.genre : '',
+      tag = p.action === 'search' ? p.tag : '', adult = !!(p.action === 'search' && p.adult);
+    return aniQuery('query($s:String,$g:String,$t:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,tag_in:$t,sort:$sort,isAdult:$adult){' + AL_F + '}}}',
+      { s: term || undefined, g: genre || undefined, t: tag ? [tag] : undefined, adult: adult, sort: [term ? 'SEARCH_MATCH' : (p.action === 'trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC')] }).then(function (d) {
       return { results: d.Page.media.map(aniMap) };
     });
   }
@@ -710,20 +711,45 @@ const ANISTREAM_API_URL = "";
     if (focusContent && t === 'account') setFocus($(auth() ? 'accSync' : 'accUser'));
   }
   // ======================= Genres =======================
+  // AniList's own 18 genres, then its tags: the rest of the usual labels (Isekai, Shounen, Seinen, BL, GL, Samurai ...)
+  var TAGS = ['Isekai', 'Iyashikei', 'Historical', 'Idol', 'Female Harem', 'Male Harem', 'Military', 'War', 'Cyberpunk', 'Post-Apocalyptic',
+    "Boys' Love", 'Yuri', 'Ninja', 'Samurai', 'Reincarnation', 'Time Manipulation', 'Shounen', 'Shoujo', 'Seinen', 'Josei', 'Kids',
+    'Gore', 'Demons', 'Vampire', 'Space', 'Martial Arts', 'School', 'Survival', 'Detective', 'Super Power', 'Magic'];
+  var GEN_KINDS = [['genre', 'Genres'], ['tag', 'Tags']];
+  var TAG_LABEL = { 'Female Harem': 'Harem', 'Male Harem': 'Reverse Harem', "Boys' Love": 'BL', 'Yuri': 'GL', 'Kids': 'Kodomomuke',
+    'Shounen': 'Shonen', 'Shoujo': 'Shojo', 'Time Manipulation': 'Time Travel' };   // AniList's own tag names, shown with the usual labels
+  if (!state.genKind) state.genKind = 'genre';
+  if (!state.tag) state.tag = '';                                              // the Genres view keeps its own filters; the Search tab owns state.genre
   function renderGenres() {
+    var kf = $('genreFilters'); kf.innerHTML = '';
+    GEN_KINDS.forEach(function (k) { var b = el('button', 'chip focusable' + (state.genKind === k[0] ? ' on' : ''), k[1]); b.__gkind = k[0]; kf.appendChild(b); });
+    if (state.genKind === 'tag' && !state.gTag) state.gTag = TAGS[0];
+    if (state.genKind === 'genre' && !state.gGenre) state.gGenre = GENRES[0];
     var ch = $('genreChips'); ch.innerHTML = '';
-    GENRES.forEach(function (g) { var b = el('button', 'chip focusable' + (g === state.genre ? ' on' : ''), esc(g)); b.__genre = g; ch.appendChild(b); });
-    if (!state.genre) { state.genre = GENRES[0]; paintGenreChips(); }
-    var g2 = $('genreGrid'), msg = $('genreMsg'), tk = ++state.token;
-    g2.innerHTML = ''; msg.textContent = 'Loading ' + state.genre + ' anime…';
-    api({ action: 'search', genre: state.genre }).then(function (d) {
+    (state.genKind === 'tag' ? TAGS : GENRES).forEach(function (g) {
+      var on = state.genKind === 'tag' ? state.gTag === g : state.gGenre === g;
+      var b = el('button', 'chip focusable' + (on ? ' on' : ''), esc(TAG_LABEL[g] || g)); b.__genre = g; ch.appendChild(b);
+    });
+    $('genAdult').className = 'btn focusable' + (state.genAdult ? ' on' : '');
+    loadGenre();
+  }
+  // The genre view: a title search that keeps the selected genre/tag (and the 18+ switch) as filters
+  function loadGenre() {
+    var g2 = $('genreGrid'), msg = $('genreMsg'), tk = ++state.token, p = { action: 'search' };
+    var q = ($('genSearch').value || '').trim();
+    if (q) p.q = q;
+    if (state.genKind === 'tag') { if (state.gTag) p.tag = state.gTag; } else if (state.gGenre) p.genre = state.gGenre;
+    if (state.genAdult) p.adult = '1';
+    g2.innerHTML = '';
+    if (!p.q && !p.genre && !p.tag && !p.adult) { msg.textContent = 'Choose a genre or a tag, or type a title.'; return; }
+    msg.textContent = 'Loading ' + (p.q || p.tag || p.genre || '18+') + '…';
+    api(p).then(function (d) {
       if (tk !== state.token || state.tab !== 'genres') return;
-      var list = d.results || [];
-      msg.textContent = list.length ? '' : 'No ' + state.genre + ' anime found right now.';
+      var list = (d && d.results) || [];
+      msg.textContent = list.length ? '' : 'Nothing found. Try another genre, tag or title.';
       list.forEach(function (a) { g2.appendChild(card(a)); });
     }).catch(function (e) { if (tk === state.token) msg.textContent = 'Could not load genres: ' + e.message; });
   }
-  function paintGenreChips() { var cs = $('genreChips').children; for (var i = 0; i < cs.length; i++) cs[i].className = 'chip focusable' + (cs[i].__genre === state.genre ? ' on' : '') + (cs[i] === state.focusEl ? ' focused' : ''); }
 
   // ======================= Profiles =======================
   function renderProfiles() {
@@ -2863,7 +2889,16 @@ const ANISTREAM_API_URL = "";
     if (e.id === 'profAddBtn') { profAct('padd'); return; }
     if (e.id === 'profLockBtn') { profAct('lock'); renderProfiles(); return; }
     if (e.id === 'profManageBtn') { profAct('pman'); return; }
-    if (e.__genre !== undefined) { state.genre = state.genre === e.__genre ? '' : e.__genre; if (state.tab === 'genres') renderGenres(); else { paintChips(); runSearch(); } return; }
+    if (e.__gkind) { state.genKind = e.__gkind; renderGenres(); return; }   // Genres / Tags
+    if (e.id === 'genAdult') { state.genAdult = !state.genAdult; renderGenres(); toast('18+ content ' + (state.genAdult ? 'on' : 'off')); return; }
+    if (e.__genre !== undefined) {
+      if (state.tab === 'genres') {
+        if (state.genKind === 'tag') state.gTag = state.gTag === e.__genre ? '' : e.__genre;
+        else state.gGenre = state.gGenre === e.__genre ? '' : e.__genre;
+        renderGenres(); return;
+      }
+      state.genre = state.genre === e.__genre ? '' : e.__genre; paintChips(); runSearch(); return;
+    }
     if (e.__season !== undefined) { state.tvSeason = e.__season; renderEpisodes(); setFocus($('dRanges').children[e.__season]); return; }
     if (e.__set !== undefined) { if (e.__set === 'custom') editCustomSource(); else cycleAppSetting(e.__set); return; }
     if (e.__feed && EA.feed) { EA.feed.activate(e); return; }
@@ -3148,6 +3183,10 @@ const ANISTREAM_API_URL = "";
   $('searchInput').addEventListener('input', function () {
     clearTimeout(state.searchTimer);
     state.searchTimer = setTimeout(runSearch, 450);
+  });
+  $('genSearch').addEventListener('input', function () {
+    clearTimeout(state.genTimer);
+    state.genTimer = setTimeout(function () { if (state.tab === 'genres') loadGenre(); }, 450);
   });
   ['viewHome', 'viewSearch', 'viewList', 'viewHistory', 'viewAccount', 'viewSettings', 'viewSchedule', 'viewGenres', 'viewProfiles'].forEach(function (id) {
     $(id).addEventListener('scroll', function () { $('nav').className = this.scrollTop > 40 ? 'solid' : ''; });

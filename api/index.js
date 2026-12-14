@@ -99,14 +99,15 @@ async function trendingAniList() {
   const d = await anilist(`query{Page(perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${MEDIA_FIELDS}}}}`, {});
   return d.Page.media.map(mapMedia);
 }
-async function search(q, genre) {
-  try { return await searchAniList(q, genre); }
+// genre: one of AniList's genres; tag: one of its tags (Isekai, Shounen, Seinen ...); adult: also return 18+ titles
+async function search(q, genre, tag, adult) {
+  try { return await searchAniList(q, genre, tag, adult); }
   catch (e) { const k = await kitsu.search(q, genre).catch(() => null); if (k && k.length) return k; throw e; }     // AniList refuses this server: same search on Kitsu
 }
-async function searchAniList(q, genre) {
+async function searchAniList(q, genre, tag, adult) {
   const d = await anilist(
-    `query($s:String,$g:String,$sort:[MediaSort]){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,sort:$sort,isAdult:false){${MEDIA_FIELDS}}}}`,
-    { s: q || undefined, g: genre || undefined, sort: [q ? 'SEARCH_MATCH' : 'POPULARITY_DESC'] });
+    `query($s:String,$g:String,$t:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,tag_in:$t,sort:$sort,isAdult:$adult){${MEDIA_FIELDS}}}}`,
+    { s: q || undefined, g: genre || undefined, t: tag ? [tag] : undefined, adult: !!adult, sort: [q ? 'SEARCH_MATCH' : 'POPULARITY_DESC'] });
   return d.Page.media.map(mapMedia);
 }
 function currentSeason() {
@@ -693,8 +694,8 @@ async function handle(req, res) {
   if (REMOVED_ACTIONS.indexOf(q.action) > -1) return send(res, 410, { error: 'Removed in AniStreamTV (anime-only): ' + q.action }, 'no-store');
     switch (q.action) {
       case 'search':
-        if (!q.q && !q.genre) return send(res, 400, { error: 'q or genre required' }, 'no-store');
-        return send(res, 200, { results: await search(q.q, q.genre) });
+        if (!q.q && !q.genre && !q.tag && q.adult !== '1') return send(res, 400, { error: 'q, genre, tag or adult=1 required' }, 'no-store');
+        return send(res, 200, { results: await search(q.q, q.genre, q.tag, q.adult === '1') });
       case 'sources':
         return send(res, 200, await sources(req, q, origin), 's-maxage=60');
       case 'debug':

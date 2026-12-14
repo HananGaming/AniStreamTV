@@ -61,7 +61,20 @@ test('Genres + Profiles sections exist and are wired; Gamehub tab gone', () => {
   const html = read('public/index.html'), main = read('public/main.js');
   assert.match(html, /id="viewGenres"/); assert.match(html, /id="viewProfiles"/); assert.match(html, /id="genreChips"/); assert.match(html, /id="profGrid"/);
   assert.match(main, /function renderGenres\(\)/); assert.match(main, /function renderProfiles\(\)/);
-  assert.match(main, /action: 'search', genre: state\.genre/);
   assert.match(main, /EA_PROF\.switchTo\(\)/);
   assert.ok(!/data-tab="games"/.test(html));
+});
+
+test('Genres view: every genre and tag, a search box, and an 18+ switch', () => {
+  const html = read('public/index.html'), main = read('public/main.js'), api = read('api/index.js');
+  assert.match(html, /id="genSearch"/); assert.match(html, /id="genAdult"/); assert.match(html, /id="genreFilters"/);
+  // AniList's 18 genres plus the tags for the labels it does not have as genres
+  const genres = main.match(/var GENRES = \[([^\]]+)\]/)[1].split(',').length;
+  assert.strictEqual(genres, 18, 'every AniList genre');
+  for (const t of ["'Isekai'", "'Isekai'", "'Shounen'", "'Seinen'", "'Josei'", "'Kids'", "'War'", "'Cyberpunk'", "'Post-Apocalyptic'", "'Military'", "'Samurai'", "'Ninja'", "'Reincarnation'", "'Idol'", "'Iyashikei'", "'Historical'", "'Magic'"]) assert.ok(main.includes(t), t);
+  for (const t of ['"Boys\' Love"', "'Yuri'", "'Female Harem'", "'Male Harem'", "'Time Manipulation'"]) assert.ok(main.includes(t), t);
+  // the filters reach AniList: genre, tag and the adult flag, from the app and from the Worker
+  assert.match(main, /if \(q\) p\.q = q;/); assert.match(main, /p\.tag = state\.gTag/); assert.match(main, /p\.adult = '1'/);
+  for (const f of [main, api]) { assert.match(f, /tag_in:\$t/); assert.match(f, /isAdult:\$adult/); }
+  assert.match(api, /async function search\(q, genre, tag, adult\)/);
 });

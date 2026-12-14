@@ -118,7 +118,9 @@
 
 
   <main id="viewGenres" class="view hidden">
-    <div class="pagehead"><h2>Genres</h2></div>
+    <div class="pagehead"><h2>Genres</h2><button id="genAdult" class="btn focusable">18+ only</button></div>
+    <input id="genSearch" class="focusable" type="text" placeholder="Search in this genre or tag (English titles)…" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div id="genreFilters" class="chips"></div>
     <div id="genreChips" class="chips"></div>
     <div id="genreMsg" class="msg"></div>
     <div id="genreGrid" class="cards"></div>
