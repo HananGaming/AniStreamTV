@@ -65,6 +65,19 @@ test('Genres + Profiles sections exist and are wired; Gamehub tab gone', () => {
   assert.ok(!/data-tab="games"/.test(html));
 });
 
+test('Add-ons and debrid are back in Settings, and every anime source is pickable', () => {
+  const html = read('public/index.html'), main = read('public/main.js'), api = read('api/index.js');
+  assert.match(html, /id="setExtra"/); assert.match(html, /id="setXBox"/);
+  assert.match(main, /paintProf\(\); paintExtras\(\);/);
+  assert.match(main, /'ea_via', 'Anime source', 'auto'/);
+  for (const s of ['AnimeX', 'AniKoto', 'AnimeYubi', 'AniWaves']) assert.ok(main.includes("'" + s + "'"), s);
+  // the Worker answers these instead of the 410 the removed actions get
+  const removed = api.match(/const REMOVED_ACTIONS = \[([^\]]+)\]/)[1];
+  for (const a of ['addon_check', 'debrid_check', 'pair_start', 'pair_poll', 'pair_put']) assert.ok(removed.indexOf(a) < 0, a);
+  assert.match(api, /case 'addon_check':/); assert.match(api, /case 'debrid_check':/);
+  assert.ok(!/TODO/.test(api));
+});
+
 test('Genres view: every genre and tag, a search box, and an 18+ switch', () => {
   const html = read('public/index.html'), main = read('public/main.js'), api = read('api/index.js');
   assert.match(html, /id="genSearch"/); assert.match(html, /id="genAdult"/); assert.match(html, /id="genreFilters"/);

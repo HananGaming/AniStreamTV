@@ -95,7 +95,7 @@ const ANISTREAM_API_URL = "";
     view: 'home', tab: 'home', focusEl: null, anime: null, ep: 1, hls: null, token: 0,
     hero: [], heroIdx: 0, heroTimer: null, hudTimer: null, lastSave: 0, returnFocus: null,
     genre: '', epRange: 0, searchTimer: null, trackUrls: [],
-    mode: 'anime', smode: 'anime', speed: 1, audioPref: store.get('ea_audio', 'sub'), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom|addon|thunderstream|2embed|superembed|vidsrcmov|bingeapi|vidzee|vidrock|111movies|cinemaos|nontongo|rive|vidsrcsu|embedsu|moviesapi|vidlink)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
+    mode: 'anime', smode: 'anime', speed: 1, via: (function () { var v = store.get('ea_via', 'auto'); return /^(auto|animex|anikoto|animeyubi|aniwaves)$/.test(v) ? v : 'auto'; })(), audioPref: store.get('ea_audio', 'sub'), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom|addon|thunderstream|2embed|superembed|vidsrcmov|bingeapi|vidzee|vidrock|111movies|cinemaos|nontongo|rive|vidsrcsu|embedsu|moviesapi|vidlink)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
   };
 
   // ======================= Persistence =======================
@@ -707,7 +707,7 @@ const ANISTREAM_API_URL = "";
     if (t === 'genres') { renderGenres(); if (focusContent) { var gc = $('genreChips').querySelector('.chip.on') || $('genreChips').firstChild; if (gc) setFocus(gc); } }
     if (t === 'profiles') { renderProfiles(); if (focusContent) { var pc = $('profGrid').firstChild || $('profSwitchBtn'); if (pc) setFocus(pc); } }
     if (t === 'account') renderAccount();
-    if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); paintProf(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = 'Currently using: ' + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + 'Test streams'; $('setReset').innerHTML = 'Reset'; cineSettings(); if (focusContent !== false) setFocus((UI_CINE || ED_LITE ? $('setCustomize').firstChild : $('setApp').firstChild) || $('serverInput')); }
+    if (t === 'settings') { paintTipsBtn(); paintSetSubs(); paintSettingsApp(); paintProf(); paintExtras(); $('serverInput').value = store.get('ea_server', ''); $('setUsing').textContent = 'Currently using: ' + apiBase(); $('setSave').innerHTML = ic('check') + 'Save'; $('setTest').innerHTML = ic('play') + 'Test streams'; $('setReset').innerHTML = 'Reset'; cineSettings(); if (focusContent !== false) setFocus((UI_CINE || ED_LITE ? $('setCustomize').firstChild : $('setApp').firstChild) || $('serverInput')); }
     if (focusContent && isHomeTab(t)) setFocus($('heroPlay'));
     if (focusContent && t === 'list') { var f = $('listGrid').firstChild; if (f) setFocus(f); }
     if (focusContent && t === 'history') { var hb = $('clearHist'); setFocus($('histGrid').firstChild || hb); }
@@ -2077,6 +2077,7 @@ const ANISTREAM_API_URL = "";
     ['ea_autoskip', 'Skip intro, recap and outro automatically', false, [[false, 'Off'], [true, 'On']]],
     ['ea_audio', 'Default audio (anime)', 'sub', [['sub', 'Japanese (sub)'], ['dub', 'English (dub)']], function (v) { state.audioPref = v; }],
     ['ea_q', 'Default quality (anime)', 'auto', QOPTS],
+    ['ea_via', 'Anime source', 'auto', [['auto', 'Auto (best first)'], ['animex', 'AnimeX'], ['anikoto', 'AniKoto'], ['animeyubi', 'AnimeYubi'], ['aniwaves', 'AniWaves']], function (v) { state.via = v; }],
         ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
     ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]]  ];
   // ----- Customize: colour, categories (each can be switched off; at least one stays on), ads -----
@@ -2400,7 +2401,7 @@ const ANISTREAM_API_URL = "";
     var srcRow = { key: 'source', label: movie ? 'Server' : 'Source', value: srcLabel(vias[vi]),
       change: function (dir) {
         var nv = vias[(vi + dir + vias.length) % vias.length];
-        if (movie) { state.mvia = nv; store.set('ea_msrc', nv); } else state.via = nv;
+        if (movie) { state.mvia = nv; store.set('ea_msrc', nv); } else { state.via = nv; store.set('ea_via', nv); }
         var at = state.embed ? (isCin() ? cinNow() : 0) : video.currentTime; toast((movie ? 'Server: ' : 'Source: ') + srcLabel(nv));
         closeMenu(); state.oldTry = false; play(state.anime, state.ep, at > 5 ? at : 0, true);
       } };

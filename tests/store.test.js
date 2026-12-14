@@ -62,7 +62,7 @@ test('accounts.store on Workers: Durable Object is primary, old KV data is carri
   delete globalThis.__ENV; delete require.cache[require.resolve('../lib/accounts.js')];
 });
 
-test('AniList linking through the API handler: al_start, phone puts token, TV polls once, wrong code refused, storage limit becomes a clear message (pair_* removed)', async () => {
+test('AniList linking through the API handler: al_start, phone puts token, TV polls once, wrong code refused, storage limit becomes a clear message (phone pairing still works)', async () => {
   const { PairBox } = await import('../worker/pairbox.mjs');
   const st = fakeStorage(), box = new PairBox({ storage: st });
   let broken = false;
@@ -84,7 +84,9 @@ test('AniList linking through the API handler: al_start, phone puts token, TV po
   const got = await call({ action: 'al_poll', code: s.body.code });
   assert.strictEqual(got.body.status, 'ok'); assert.strictEqual(got.body.token, 't'.repeat(30));
   assert.notStrictEqual((await call({ action: 'al_poll', code: s.body.code })).body.status, 'ok', 'handed out once');
-  const gone = await call({ action: 'pair_start' }); assert.strictEqual(gone.status, 410, 'anime-only: IPTV pair_* removed');
+  const phone = await call({ action: 'pair_start' }); assert.strictEqual(phone.status, 200, 'phone pairing is back for debrid keys and add-ons');
+  assert.match(phone.body.code, /^[A-Z0-9]{6}$/);
+  const goneAction = await call({ action: 'movie_sources' }); assert.strictEqual(goneAction.status, 410, 'anime-only: movie sources stay removed');
   broken = true;
   const lim = await call({ action: 'al_start' });
   assert.strictEqual(lim.status, 503); assert.match(lim.body.error, /daily limit/);

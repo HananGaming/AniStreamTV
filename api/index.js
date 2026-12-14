@@ -17,6 +17,8 @@ try {
 } catch (e) { /* not available (e.g. Cloudflare Workers) */ }
 
 const accounts = require('../lib/accounts');
+const addons = require('../lib/addons');   // Stremio / Nuvio add-on check (Settings -> Extra sources)
+const debrid = require('../lib/debrid');   // debrid key check (the key travels in a header and is never stored)
 const kitsu = require('../lib/kitsu');
 const verify = require('../lib/verify');
 const subsLib = require('../lib/subs');
@@ -694,7 +696,7 @@ async function handle(req, res) {
   const proto = req.headers['x-forwarded-proto'] || 'http';
   const origin = `${proto}://${req.headers.host}`;
   try {
-  const REMOVED_ACTIONS = ['movies_home','movies_search','title_extra','tv_meta','lite_sources','movie_sources','debrid_check','sports_sources','sportsrc','thunder_status','addon_check','pair_start','pair_poll','pair_put'];
+  const REMOVED_ACTIONS = ['movies_home','movies_search','title_extra','tv_meta','lite_sources','movie_sources','sports_sources','sportsrc','thunder_status'];
   if (REMOVED_ACTIONS.indexOf(q.action) > -1) return send(res, 410, { error: 'Removed in AniStreamTV (anime-only): ' + q.action }, 'no-store');
     switch (q.action) {
       case 'search':
@@ -703,7 +705,13 @@ async function handle(req, res) {
         return send(res, 200, await sources(req, q, origin), 's-maxage=60');
       case 'debug':
         return send(res, 200, await debug(q), 'no-store');
-      // AniStreamTV is anime-only: movie/TV/lite/sports/debrid/addon actions were removed (410 below).
+      case 'debrid_check': {        // is this debrid API key good? (the key arrives in a header and is not stored)
+        const a = debrid.parseAuth(req.headers['x-debrid']); if (!a) return send(res, 400, { error: 'Missing or malformed key' }, 'no-store');
+        return send(res, 200, await debrid.check(a.p, a.k), 'no-store');
+      }
+      case 'addon_check':            // validate a Stremio / Nuvio add-on address before it is saved
+        return send(res, 200, await addons.addonInfo(q.url), 'no-store');
+      // AniStreamTV is anime-only: movie/TV/lite/sports actions were removed (410 above).
       case 'subs':
         return send(res, 200, { subtitles: await subsFor(q, origin).catch(() => []) }, 's-maxage=3600');
       case 'skip':
