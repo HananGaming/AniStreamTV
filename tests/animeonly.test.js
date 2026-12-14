@@ -73,8 +73,12 @@ test('Genres view: every genre and tag, a search box, and an 18+ switch', () => 
   assert.strictEqual(genres, 18, 'every AniList genre');
   for (const t of ["'Isekai'", "'Isekai'", "'Shounen'", "'Seinen'", "'Josei'", "'Kids'", "'War'", "'Cyberpunk'", "'Post-Apocalyptic'", "'Military'", "'Samurai'", "'Ninja'", "'Reincarnation'", "'Idol'", "'Iyashikei'", "'Historical'", "'Magic'"]) assert.ok(main.includes(t), t);
   for (const t of ['"Boys\' Love"', "'Yuri'", "'Female Harem'", "'Male Harem'", "'Time Manipulation'"]) assert.ok(main.includes(t), t);
-  // the filters reach AniList: genre, tag and the adult flag, from the app and from the Worker
-  assert.match(main, /if \(q\) p\.q = q;/); assert.match(main, /p\.tag = state\.gTag/); assert.match(main, /p\.adult = '1'/);
-  for (const f of [main, api]) { assert.match(f, /tag_in:\$t/); assert.match(f, /isAdult:\$adult/); }
-  assert.match(api, /async function search\(q, genre, tag, adult\)/);
+  // the filters reach AniList: every picked genre and tag, the sort order and the adult flag, from the app and from the Worker
+  assert.match(main, /if \(q\) p\.q = q;/); assert.match(main, /p\.genres = state\.gGenres\.join\(','\)/); assert.match(main, /p\.tags = state\.gTags\.join\(','\)/);
+  assert.match(main, /p\.adult = '1'/); assert.match(main, /p\.sort = G_SORTS\[state\.gSort\]/);
+  for (const f of [main, api]) { assert.match(f, /genre_in:\$gi/); assert.match(f, /tag_in:\$ti/); assert.match(f, /isAdult:\$adult/); }
+  assert.match(api, /async function search\(q, genre, tag, adult, sort, genres, tags\)/);
+  // a sort the endpoint does not know must fall back instead of reaching the GraphQL enum
+  assert.match(api, /SEARCH_SORTS\.indexOf\(o\.sort\) > -1 \? o\.sort : 'POPULARITY_DESC'/);
+  assert.match(html, /id="genSort"/);
 });

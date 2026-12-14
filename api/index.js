@@ -1,7 +1,7 @@
 // Vercel Serverless Function: /api
 //   ?action=home                                -> { rows:[{title,items}] } (hero + shelves)
 //   ?action=trending
-//   ?action=search&q=naruto[&genre=Action]
+//   ?action=search&q=naruto[&genres=Action,Comedy][&tags=Isekai][&sort=SCORE_DESC][&adult=1]
 //   ?action=sources&title=...&alt=...&ep=1     -> { url, type, subtitles:[{lang,url}] }
 //   ?action=proxy&url=...&ref=...               -> CORS/Referer-safe relay (m3u8 rewritten)
 //
@@ -99,15 +99,19 @@ async function trendingAniList() {
   const d = await anilist(`query{Page(perPage:30){media(type:ANIME,sort:TRENDING_DESC,isAdult:false){${MEDIA_FIELDS}}}}`, {});
   return d.Page.media.map(mapMedia);
 }
-// genre: one of AniList's genres; tag: one of its tags (Isekai, Shounen, Seinen ...); adult: also return 18+ titles
-async function search(q, genre, tag, adult) {
-  try { return await searchAniList(q, genre, tag, adult); }
+// o: { q, genre, genres[], tag, tags[], adult, sort }. Genres and tags combine (Action + Comedy + Isekai).
+const SEARCH_SORTS = ['POPULARITY_DESC', 'TRENDING_DESC', 'SCORE_DESC', 'START_DATE_DESC', 'TITLE_ROMAJI', 'FAVOURITES_DESC'];   // MediaSort values this endpoint accepts
+const csv = v => (v == null ? [] : String(v).split(',').map(x => x.trim()).filter(Boolean));
+async function search(q, genre, tag, adult, sort, genres, tags) {
+  const o = { q: q, genre: genre, tag: tag, adult: adult === true || adult === '1', sort: sort, genres: csv(genres).concat(genre ? [genre] : []), tags: csv(tags).concat(tag ? [tag] : []) };
+  try { return await searchAniList(o); }
   catch (e) { const k = await kitsu.search(q, genre).catch(() => null); if (k && k.length) return k; throw e; }     // AniList refuses this server: same search on Kitsu
 }
-async function searchAniList(q, genre, tag, adult) {
+async function searchAniList(o) {
+  const sort = o.q && o.sort === 'POPULARITY_DESC' ? 'SEARCH_MATCH' : (SEARCH_SORTS.indexOf(o.sort) > -1 ? o.sort : 'POPULARITY_DESC');
   const d = await anilist(
-    `query($s:String,$g:String,$t:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,tag_in:$t,sort:$sort,isAdult:$adult){${MEDIA_FIELDS}}}}`,
-    { s: q || undefined, g: genre || undefined, t: tag ? [tag] : undefined, adult: !!adult, sort: [q ? 'SEARCH_MATCH' : 'POPULARITY_DESC'] });
+    `query($s:String,$gi:[String],$ti:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre_in:$gi,tag_in:$ti,sort:$sort,isAdult:$adult){${MEDIA_FIELDS}}}}`,
+    { s: o.q || undefined, gi: o.genres.length ? o.genres : undefined, ti: o.tags.length ? o.tags : undefined, adult: o.adult, sort: [sort] });
   return d.Page.media.map(mapMedia);
 }
 function currentSeason() {
@@ -694,8 +698,7 @@ async function handle(req, res) {
   if (REMOVED_ACTIONS.indexOf(q.action) > -1) return send(res, 410, { error: 'Removed in AniStreamTV (anime-only): ' + q.action }, 'no-store');
     switch (q.action) {
       case 'search':
-        if (!q.q && !q.genre && !q.tag && q.adult !== '1') return send(res, 400, { error: 'q, genre, tag or adult=1 required' }, 'no-store');
-        return send(res, 200, { results: await search(q.q, q.genre, q.tag, q.adult === '1') });
+        return send(res, 200, { results: await search(q.q, q.genre, q.tag, q.adult, q.sort, q.genres, q.tags) });
       case 'sources':
         return send(res, 200, await sources(req, q, origin), 's-maxage=60');
       case 'debug':

@@ -36,6 +36,7 @@ const ANISTREAM_API_URL = "";
     heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
     star: 'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
     grid: 'M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z',
+    sort: 'M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z',
     people: 'M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z'
   };
   function ic(n) { return '<svg class="ic" viewBox="0 0 24 24"><path d="' + ICONS[n] + '"/></svg>'; }
@@ -413,10 +414,12 @@ const ANISTREAM_API_URL = "";
         return out;
       }, function (e) { if (hc && hc.d && hc.d.rows) return hc.d; throw e; });          // AniList busy: last home page is better than an error
     }
-    var term = p.action === 'search' ? p.q : '', genre = p.action === 'search' ? p.genre : '',
-      tag = p.action === 'search' ? p.tag : '', adult = !!(p.action === 'search' && p.adult);
-    return aniQuery('query($s:String,$g:String,$t:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre:$g,tag_in:$t,sort:$sort,isAdult:$adult){' + AL_F + '}}}',
-      { s: term || undefined, g: genre || undefined, t: tag ? [tag] : undefined, adult: adult, sort: [term ? 'SEARCH_MATCH' : (p.action === 'trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC')] }).then(function (d) {
+    var term = p.action === 'search' ? p.q : '', adult = !!(p.action === 'search' && p.adult), sp = p.action === 'search';
+    var split = function (v) { return (v == null ? '' : String(v)).split(',').filter(function (x) { return x.trim(); }); };
+    var gp = sp ? split(p.genres).concat(p.genre ? [p.genre] : []) : [], tp = sp ? split(p.tags).concat(p.tag ? [p.tag] : []) : [];
+    var so = sp && G_SORTS.indexOf(p.sort) > -1 ? p.sort : (p.action === 'trending' ? 'TRENDING_DESC' : 'POPULARITY_DESC');
+    return aniQuery('query($s:String,$gi:[String],$ti:[String],$sort:[MediaSort],$adult:Boolean){Page(perPage:30){media(type:ANIME,search:$s,genre_in:$gi,tag_in:$ti,sort:$sort,isAdult:$adult){' + AL_F + '}}}',
+      { s: term || undefined, gi: gp.length ? gp : undefined, ti: tp.length ? tp : undefined, adult: adult, sort: [term && so === 'POPULARITY_DESC' ? 'SEARCH_MATCH' : so] }).then(function (d) {
       return { results: d.Page.media.map(aniMap) };
     });
   }
@@ -718,31 +721,35 @@ const ANISTREAM_API_URL = "";
   var GEN_KINDS = [['genre', 'Genres'], ['tag', 'Tags']];
   var TAG_LABEL = { 'Female Harem': 'Harem', 'Male Harem': 'Reverse Harem', "Boys' Love": 'BL', 'Yuri': 'GL', 'Kids': 'Kodomomuke',
     'Shounen': 'Shonen', 'Shoujo': 'Shojo', 'Time Manipulation': 'Time Travel' };   // AniList's own tag names, shown with the usual labels
+  var G_SORTS = ['POPULARITY_DESC', 'TRENDING_DESC', 'SCORE_DESC', 'START_DATE_DESC', 'TITLE_ROMAJI', 'FAVOURITES_DESC'];
+  var G_SORT_NAMES = ['Popularity', 'Trending', 'Top rated', 'Newest', 'A–Z', 'Most favourites'];
   if (!state.genKind) state.genKind = 'genre';
-  if (!state.tag) state.tag = '';                                              // the Genres view keeps its own filters; the Search tab owns state.genre
+  if (!state.gGenres) state.gGenres = [];                                       // the Genres view keeps its own filters (several at once); the Search tab owns state.genre
+  if (!state.gTags) state.gTags = [];
+  if (state.gSort == null) state.gSort = 0;
   function renderGenres() {
     var kf = $('genreFilters'); kf.innerHTML = '';
     GEN_KINDS.forEach(function (k) { var b = el('button', 'chip focusable' + (state.genKind === k[0] ? ' on' : ''), k[1]); b.__gkind = k[0]; kf.appendChild(b); });
-    if (state.genKind === 'tag' && !state.gTag) state.gTag = TAGS[0];
-    if (state.genKind === 'genre' && !state.gGenre) state.gGenre = GENRES[0];
+    var picks = state.genKind === 'tag' ? state.gTags : state.gGenres;
     var ch = $('genreChips'); ch.innerHTML = '';
     (state.genKind === 'tag' ? TAGS : GENRES).forEach(function (g) {
-      var on = state.genKind === 'tag' ? state.gTag === g : state.gGenre === g;
-      var b = el('button', 'chip focusable' + (on ? ' on' : ''), esc(TAG_LABEL[g] || g)); b.__genre = g; ch.appendChild(b);
+      var b = el('button', 'chip focusable' + (picks.indexOf(g) > -1 ? ' on' : ''), esc(TAG_LABEL[g] || g)); b.__genre = g; ch.appendChild(b);
     });
     $('genAdult').className = 'btn focusable' + (state.genAdult ? ' on' : '');
+    $('genSort').innerHTML = ic('sort') + 'Sort: ' + G_SORT_NAMES[state.gSort];
     loadGenre();
   }
-  // The genre view: a title search that keeps the selected genre/tag (and the 18+ switch) as filters
+  // The genre view: a title search that keeps the picked genres and tags (all of them) and the 18+ switch as filters
   function loadGenre() {
     var g2 = $('genreGrid'), msg = $('genreMsg'), tk = ++state.token, p = { action: 'search' };
     var q = ($('genSearch').value || '').trim();
     if (q) p.q = q;
-    if (state.genKind === 'tag') { if (state.gTag) p.tag = state.gTag; } else if (state.gGenre) p.genre = state.gGenre;
+    if (state.gGenres.length) p.genres = state.gGenres.join(',');
+    if (state.gTags.length) p.tags = state.gTags.join(',');
+    p.sort = G_SORTS[state.gSort] || G_SORTS[0];
     if (state.genAdult) p.adult = '1';
     g2.innerHTML = '';
-    if (!p.q && !p.genre && !p.tag && !p.adult) { msg.textContent = 'Choose a genre or a tag, or type a title.'; return; }
-    msg.textContent = 'Loading ' + (p.q || p.tag || p.genre || '18+') + '…';
+    msg.textContent = 'Loading ' + (state.gGenres.concat(state.gTags).join(' + ') || q || 'all anime') + '…';
     api(p).then(function (d) {
       if (tk !== state.token || state.tab !== 'genres') return;
       var list = (d && d.results) || [];
@@ -2891,10 +2898,11 @@ const ANISTREAM_API_URL = "";
     if (e.id === 'profManageBtn') { profAct('pman'); return; }
     if (e.__gkind) { state.genKind = e.__gkind; renderGenres(); return; }   // Genres / Tags
     if (e.id === 'genAdult') { state.genAdult = !state.genAdult; renderGenres(); toast('18+ content ' + (state.genAdult ? 'on' : 'off')); return; }
+    if (e.id === 'genSort') { state.gSort = (state.gSort + 1) % G_SORTS.length; renderGenres(); toast('Sort: ' + G_SORT_NAMES[state.gSort]); return; }
     if (e.__genre !== undefined) {
       if (state.tab === 'genres') {
-        if (state.genKind === 'tag') state.gTag = state.gTag === e.__genre ? '' : e.__genre;
-        else state.gGenre = state.gGenre === e.__genre ? '' : e.__genre;
+        var list = state.genKind === 'tag' ? state.gTags : state.gGenres, at = list.indexOf(e.__genre);
+        if (at > -1) list.splice(at, 1); else list.push(e.__genre);
         renderGenres(); return;
       }
       state.genre = state.genre === e.__genre ? '' : e.__genre; paintChips(); runSearch(); return;
