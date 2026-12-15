@@ -1,6 +1,6 @@
-# Builds Aniultimatium.wgt (tools/build_wgt.py) and Aniultimatium.apk (tools/build_apk.py) and attaches them to a DRAFT GitHub release.
+# Builds AniStreamTV.wgt (tools/build_wgt.py) and AniStreamTV.apk (tools/build_apk.py) and attaches them to a DRAFT GitHub release.
 # Runs when a tag like "stable-v1.03", "beta-v1.06" or "v1.03" is pushed, or by hand from the Actions tab. beta-* releases are marked "pre-release".
-name: Release Aniultimatium.wgt
+name: Release AniStreamTV.wgt
 
 on:
   push:
@@ -30,16 +30,16 @@ jobs:
           node --test tests/*.test.js
           python3 tools/check_compat.py
 
-      - name: Build Aniultimatium.wgt
+      - name: Build AniStreamTV.wgt
         run: |
           python3 tools/build_wgt.py
-          unzip -l Aniultimatium.wgt
+          unzip -l AniStreamTV.wgt
           head -1 public/main.js
 
-      - name: Build AniultimatiumLite.wgt
+      - name: Build AniStreamTVLite.wgt
         run: |
           python3 tools/build_wgt.py --lite
-          unzip -l AniultimatiumLite.wgt | tail -1
+          unzip -l AniStreamTVLite.wgt | tail -1
 
       - name: Java 17 for Gradle (the default JDK on the runner is too new for it)
         uses: actions/setup-java@v4
@@ -47,23 +47,23 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Aniultimatium.apk (Android TV / Fire TV)
+      - name: Build AniStreamTV.apk (Android TV / Fire TV)
         continue-on-error: true            # a Gradle or SDK hiccup must not block the Samsung release
         run: |
           python3 tools/build_apk.py
-          ls -l Aniultimatium.apk
+          ls -l AniStreamTV.apk
 
       - name: Release name
         id: meta
         run: |
           TAG="${{ github.event.inputs.tag || github.ref_name }}"
           NAME="${TAG#stable-}"; NAME="${NAME#beta-}"; PRE=false
-          case "$TAG" in stable-*) NAME="Aniultimatium Stable ${NAME}";; beta-*) NAME="Aniultimatium Beta ${NAME}"; PRE=true;; *) NAME="Aniultimatium ${NAME}";; esac
+          case "$TAG" in stable-*) NAME="AniStreamTV Stable ${NAME}";; beta-*) NAME="AniStreamTV Beta ${NAME}"; PRE=true;; *) NAME="AniStreamTV ${NAME}";; esac
           echo "pre=$PRE" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
 
-      - name: Create release with Aniultimatium.wgt
+      - name: Create release with AniStreamTV.wgt
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}
@@ -71,7 +71,7 @@ jobs:
           draft: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.draft == 'true' }}
           prerelease: ${{ steps.meta.outputs.pre == 'true' }}
           files: |
-            Aniultimatium.wgt
-            AniultimatiumLite.wgt
-            Aniultimatium.apk
+            AniStreamTV.wgt
+            AniStreamTVLite.wgt
+            AniStreamTV.apk
           body_path: RELEASE_NOTES.md
