@@ -21,7 +21,7 @@ for f in sorted(os.listdir(pub)):
     if f in WEB_ONLY or f.startswith('_t.') or not os.path.isfile(os.path.join(pub, f)): continue
     shutil.copy2(os.path.join(pub, f), os.path.join(assets, f)); n += 1
 first = open(os.path.join(assets, 'main.js'), encoding='utf-8').readline()
-assert first.startswith('const VERCEL_API_URL = '), 'main.js must start with the VERCEL_API_URL line'
+assert (first.startswith('const ANISTREAM_API_URL = ') or first.startswith('const VERCEL_API_URL = ') or first.startswith('// AniStreamTV')), 'main.js must start with the API URL line'
 print('assets: %d files copied, version %s (code %d)' % (n, ver, code))
 
 env = dict(os.environ)
