@@ -5,14 +5,19 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-test('Torrentio, Comet and Peerflix are preinstalled, on by default, switchable', () => {
+test('Torrentio is the only preinstalled add-on, on by default, switchable, and it is the anime-provider one', () => {
   const m = read('public/main.js');
-  assert.ok(m.includes('https://torrentio.strem.fun/qualityfilter=480p,720p,other/manifest.json'));
-  assert.ok(m.includes('https://addon.peerflix.mov/manifest.json'));
-  const c = m.match(/https:\/\/comet\.elfhosted\.com\/([^/']+)\/manifest\.json/);
-  assert.ok(c); const cfg = JSON.parse(Buffer.from(c[1], 'base64').toString());
-  assert.strictEqual(cfg.removeTrash, true);
+  assert.ok(m.includes('https://torrentio.strem.fun/providers=nyaasi,animetosho,tokyotosho,anidex,nekobt|language=japanese|qualityfilter=1080p,720p,480p/manifest.json'));
+  assert.ok(!/comet\.elfhosted\.com|peerflix/.test(m), 'no other add-on is preinstalled');
   assert.ok(/function preState\(id\)[^}]*'on'/.test(m) && /already preinstalled/.test(m));
+});
+
+test('Anime playback can use the add-ons: AniList id -> IMDb id, then lib/lite.js, and the Sources sheet lists them', () => {
+  const a = read('api/index.js'), add = read('lib/addons.js'), m = read('public/main.js');
+  assert.ok(a.includes("case 'addon_sources'") && a.includes('addons.imdbId(q.id)'));
+  assert.ok(add.includes('arm.haglund.dev/api/v2/ids?source=anilist&id=') && add.includes('async function imdbId'));
+  assert.ok(/function addonReq\(a, ep, only\)/.test(m) && m.includes("action: 'addon_sources'"));
+  assert.ok(/function addonPlay\(d, startAt, tk\)/.test(m) && m.includes('state.addonTried = true'));
 });
 
 test('Stremio account sign-in runs in the phone browser and reaches the TV through the pairing box (no KV writes)', () => {

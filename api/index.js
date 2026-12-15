@@ -20,6 +20,7 @@ const accounts = require('../lib/accounts');
 const addons = require('../lib/addons');   // Stremio / Nuvio add-on check (Settings -> Extra sources)
 const debrid = require('../lib/debrid');   // debrid key check (the key travels in a header and is never stored)
 const kitsu = require('../lib/kitsu');
+const lite = require('../lib/lite');       // the viewer's Stremio / Nuvio add-ons as an anime source
 const verify = require('../lib/verify');
 const subsLib = require('../lib/subs');
 const turbo = require('../lib/turbo');          // TurboScrape: cache + de-duplication + hedged source race + cancellation
@@ -711,6 +712,8 @@ async function handle(req, res) {
       }
       case 'addon_check':            // validate a Stremio / Nuvio add-on address before it is saved
         return send(res, 200, await addons.addonInfo(q.url), 'no-store');
+      case 'addon_sources':          // the viewer's add-ons for an anime title (AniList id mapped to the IMDb id add-ons read)
+        return send(res, 200, await lite.sources(Object.assign({}, q, { id: await addons.imdbId(q.id) }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }), 'no-store');
       // AniStreamTV is anime-only: movie/TV/lite/sports actions were removed (410 above).
       case 'subs':
         return send(res, 200, { subtitles: await subsFor(q, origin).catch(() => []) }, 's-maxage=3600');

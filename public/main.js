@@ -1081,9 +1081,7 @@ const ANISTREAM_API_URL = "";
     { id: 'opensubs', name: 'OpenSubtitles v3', url: 'https://opensubtitles-v3.strem.io/manifest.json', note: 'subtitles' },
     { id: 'submaker', name: 'SubMaker', url: 'https://submaker.elfhosted.com/manifest.json', note: 'subtitles · set it up on its page first' }
   ] : [
-    { id: 'torrentio', name: 'Torrentio', url: 'https://torrentio.strem.fun/qualityfilter=480p,720p,other/manifest.json' },
-    { id: 'comet', name: 'Comet', url: 'https://comet.elfhosted.com/eyJtYXhSZXN1bHRzUGVyUmVzb2x1dGlvbiI6MCwibWF4U2l6ZSI6MCwiY2FjaGVkT25seSI6ZmFsc2UsInNvcnRDYWNoZWRVbmNhY2hlZFRvZ2V0aGVyIjpmYWxzZSwicmVtb3ZlVHJhc2giOnRydWUsInJlc3VsdEZvcm1hdCI6WyJhbGwiXSwiZGVicmlkU2VydmljZXMiOltdLCJlbmFibGVUb3JyZW50IjpmYWxzZSwiZGVkdXBsaWNhdGVTdHJlYW1zIjpmYWxzZSwic2NyYXBlRGVicmlkQWNjb3VudFRvcnJlbnRzIjpmYWxzZSwiZGVicmlkU3RyZWFtUHJveHlQYXNzd29yZCI6IiIsImxhbmd1YWdlcyI6eyJyZXF1aXJlZCI6W10sImFsbG93ZWQiOltdLCJleGNsdWRlIjpbXSwicHJlZmVycmVkIjpbXX0sInJlc29sdXRpb25zIjp7InI1NzZwIjpmYWxzZSwicjQ4MHAiOmZhbHNlLCJyMzYwcCI6ZmFsc2UsInIyNDBwIjpmYWxzZX0sIm9wdGlvbnMiOnsicmVtb3ZlX3JhbmtzX3VuZGVyIjotMTAwMDAwMDAwMCwiYWxsb3dfZW5nbGlzaF9pbl9sYW5ndWFnZXMiOmZhbHNlLCJyZW1vdmVfdW5rbm93bl9sYW5ndWFnZXMiOmZhbHNlfX0/manifest.json' },
-    { id: 'peerflix', name: 'Peerflix', url: 'https://addon.peerflix.mov/manifest.json' }
+    { id: 'torrentio', name: 'Torrentio', url: 'https://torrentio.strem.fun/providers=nyaasi,animetosho,tokyotosho,anidex,nekobt|language=japanese|qualityfilter=1080p,720p,480p/manifest.json' }
   ];
   function preState(id) { var s = store.get('ea_pre', null); return s && (s[id] === 'off' || s[id] === 'gone') ? s[id] : 'on'; }
   function setPre(id, v) { var s = store.get('ea_pre', null) || {}; if (v === 'on') delete s[id]; else s[id] = v; store.set('ea_pre', s); }
@@ -1146,9 +1144,30 @@ const ANISTREAM_API_URL = "";
     var at = video.currentTime > 5 ? video.currentTime : state.startAt || 0;
     toast('That source did not play (' + why + '): trying the next one'); play(a, state.ep, at, true); return true;
   }
-  // ----- Sources sheet (Lite): every stream your add-ons found for this title, best first; OK plays the one you choose -----
+  // ---- Your add-ons as an anime source: Torrentio and the others only read IMDb ids, so the server maps the AniList id first ----
+  function addonReq(a, ep, only) {
+    return api(ext({ action: 'addon_sources', id: a.id, addons: addonsParam(), names: addonNamesParam(), only: only || '', p2p: p2pOn() ? 1 : 0 }, { type: 'series', s: tvS(ep), e: tvE(ep) }), { headers: debridHdr() });
+  }
+  function addonPlay(d, startAt, tk) {                                          // what lib/lite.js answers: one link, or torrents for the P2P engine
+    state.liteList = d.list || []; state.liteChosen = d.chosen || null; paintLiteInfo(d);
+    if (d.torrents && d.torrents.length) {
+      var srv = p2pServer();
+      if (!srv) {
+        if (!wtOk()) throw new Error('This source is only shared peer-to-peer. Add a debrid service, or a P2P streaming server (Settings → Extra sources), to play it');
+        return wtStart(d.torrents, 0, d.subtitles || [], tk, startAt);
+      }
+      var t0 = d.torrents[0];
+      d = { url: srv + '/' + t0.infoHash + '/' + (t0.fileIdx >= 0 ? t0.fileIdx : (srv === BUILTIN_P2P ? 'auto' : 0)), mp4: true, headers: {}, subtitles: d.subtitles || [], quality: t0.q ? t0.q + 'p' : 'P2P', matched: 'P2P: ' + (t0.name || 'torrent'), provider: 'p2p' };
+    } else {
+      d = Object.assign({}, d.direct || {}, { subtitles: ((d.direct && d.direct.subtitles) || []).concat(d.subtitles || []) });
+      if (!d.url) throw new Error('That source has no link');
+    }
+    startVideo(d, startAt, tk);
+  }
+  function addonFail(e, startAt) { state.playFail = true; state.failAt = startAt || 0; pmsg('Could not start playback: ' + ((e && e.message) || 'no stream found') + '.   OK: try again   ·   Up: choose another source   ·   Back: leave', false); }
+  // ----- Sources sheet: every stream your add-ons found for this title, best first; OK plays the one you choose -----
   function openSources() {
-    var l = state.liteList || []; if (!ED_LITE && !state.thMode) return;
+    var l = state.liteList || [];
     if (!l.length) { toast('No sources listed yet' + litePerText()); return; }
     var s = $('srcSheet'); if (!s) { s = el('div', ''); s.id = 'srcSheet'; $('player').appendChild(s); }
     state.sheetOpen = true; state.sheetIdx = Math.max(0, l.map(function (x) { return x.id; }).indexOf(state.liteChosen && state.liteChosen.id));
@@ -1465,7 +1484,7 @@ const ANISTREAM_API_URL = "";
     var tk = ++state.token, movie = isVid(a);
     abortSources(); hideOldEng();                                                               // the previous lookup is not needed any more
     state.srcSkip = skip || [];                                                   // sources already tried for this episode
-    if (!keepVia) { state.dubFailed = false; state.preRetried = false; state.oldTry = false; state.liteSkip = []; state.liteOnly = ''; }
+    if (!keepVia) { state.dubFailed = false; state.preRetried = false; state.oldTry = false; state.liteSkip = []; state.liteOnly = ''; state.addonTried = false; state.liteList = []; state.liteChosen = null; }
     if (!keepVia && state.via && state.anime && state.anime.id !== a.id) state.via = 'auto';
     state.anime = a; state.ep = ep; state.view = 'player'; state.skip = null; hideEmbed();
     if (state.os.key !== osKey()) state.os = newOs(osKey());
@@ -1489,6 +1508,9 @@ const ANISTREAM_API_URL = "";
     if (ED_LITE && !lp) { pmsg('None of your add-ons gives streams yet.   Settings → Extra sources → Add-ons: add one such as Torrentio or MediaFusion, or sign in to Stremio from your phone.   Back: leave', false); return; }
     if (lp && lp.url) toast('Source: ' + lp.name);
     var lonly = state.liteOnly || ''; state.liteOnly = '';
+    var addP = !ED_LITE && !movie && addonList().length ? addonReq(a, ep, lonly) : null;     // your add-ons, asked while the built-in sources are tried
+    if (addP && lonly) { pmsg('Opening your source…', true); return addP.then(function (d) { if (tk === state.token) addonPlay(d, startAt, tk); }).catch(function (e) { if (tk === state.token) addonFail(e, startAt); }); }   // the source picked on the Sources sheet
+    if (addP) addP.then(function (d) { if (tk === state.token && d && (d.list || []).length) state.liteList = d.list; }).catch(function () {});
     var th = movie && !ED_LITE && state.mvia === 'thunderstream', thKey = a.id + ':' + (isTv(a) ? tvS(ep) + 'x' + tvE(ep) : '');   // ThunderStream: you choose which torrent
     if (th && state.thKey !== thKey) { state.thKey = thKey; state.thPick = ''; }
     var req = ED_LITE ? api(ext({ action: 'lite_sources', id: a.id, quality: state.mq !== 'auto' ? state.mq : '', addons: addonsParam(), names: addonNamesParam(), pick: lp.url, strict: String(state.mvia || '').indexOf('u:') === 0 ? 1 : 0, skip: (state.liteSkip || []).join(','), only: lonly, p2p: p2pOn() ? 1 : 0 }, isTv(a) ? { type: 'series', s: tvS(ep), e: tvE(ep) } : {}), { headers: debridHdr() })
@@ -1545,6 +1567,10 @@ const ANISTREAM_API_URL = "";
       if (tk === state.token && !movie && state.audioPref === 'dub' && !state.dubFailed) {   // no English dub here: fall back to Japanese audio
         state.dubFailed = true; state.audioPref = 'sub'; toast('No English dub for this episode — using Japanese audio');
         return play(a, ep, startAt, true);
+      }
+      if (tk === state.token && addP && !state.addonTried) {                     // the built-in sources have nothing: play from your add-ons
+        state.addonTried = true;
+        return addP.then(function (d) { if (tk === state.token) addonPlay(d, startAt, tk); }).catch(function (e2) { if (tk === state.token) addonFail(e2, startAt); });
       }
       if (ED_LITE && e && e.data && e.data.perAddon) state.litePer = e.data.perAddon;
       if (tk === state.token) { state.playFail = true; state.failAt = startAt || 0; pmsg('Could not start playback: ' + e.message + (ED_LITE ? litePerText() : '') + '.   OK: try again   ·   Up: choose another source   ·   Back: leave', false); }
@@ -2397,7 +2423,7 @@ const ANISTREAM_API_URL = "";
       if (k === 'auto') return 'Auto · ' + (SRC_NAMES[iq.order(SRC_KEYS)[0]] || 'AnimeX') + ' first';
       var st = iq.status(k, SRC_KEYS); return (SRC_NAMES[k] || k) + (st && st.short ? ' · ' + st.short : '');
     }
-    var litePre = ED_LITE || state.thMode ? [{ key: 'sources', label: 'Sources', value: (state.liteList || []).length ? (state.liteList.length + ' found') : 'none yet', change: function () { openSources(); } }] : [];
+    var litePre = ED_LITE || state.thMode || (state.liteList || []).length ? [{ key: 'sources', label: 'Sources', value: (state.liteList || []).length ? (state.liteList.length + ' found') : 'none yet', change: function () { openSources(); } }] : [];
     var srcRow = { key: 'source', label: movie ? 'Server' : 'Source', value: srcLabel(vias[vi]),
       change: function (dir) {
         var nv = vias[(vi + dir + vias.length) % vias.length];
