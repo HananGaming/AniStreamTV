@@ -37,7 +37,7 @@ import android.widget.FrameLayout;
  */
 public class MainActivity extends Activity {
     private static final String START_URL = "file:///android_asset/index.html";
-    private static final String PLAYER_HOST = ""   // no hosted /player replacement in AniStreamTV (Live Sports removed); set your own Worker host here if you add one;      // the website: only its /player page may replace the app page (Live Sports player, see public/player.html)
+    private static final String PLAYER_HOST = "";  // no hosted /player replacement in AniStreamTV (Live Sports removed); set your own Worker host here if you add one; the website: only its /player page may replace the app page (Live Sports player, see public/player.html)
     private volatile boolean adBlockOn;                                // viewer's choice on the player page (default off: some players wait for their own ads and then fail)
     private volatile boolean dreamShown;                                // flystream.net is the current page (DreamStream)
     private volatile boolean playerShown;                              // the hosted player page is the current page (read on WebView's network thread)
