@@ -25,7 +25,7 @@ test('no reference to the original AniStreamTV hosted backend in the shipped app
   for (const f of ['public/main.js', 'public/index.html', 'wrangler.jsonc', 'package.json'])
     assert.ok(!read(f).includes('advaithavinash' + '404'), f + ' has no old Worker host');
   const main = read('public/main.js');
-  assert.match(main, /const ANISTREAM_API_URL = "";/);
+  assert.match(main, /const ANISTREAM_API_URL = "(|https:\/\/[^"]+)";/, 'empty or the deployer\'s own Worker URL');
   assert.match(main, /return location\.origin;/, 'same-origin API by default');
 });
 

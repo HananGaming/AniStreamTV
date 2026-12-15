@@ -1,5 +1,5 @@
 // AniStreamTV: same-origin API by default (Worker serves public/ + /api). Override with Settings -> server only.
-const ANISTREAM_API_URL = "";
+const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
 
 (function () {
   'use strict';
