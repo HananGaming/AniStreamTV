@@ -1,67 +1,23 @@
-# AniStreamTV — Stable v1.35
+# AniStreamTV — v1.19.0
 
-Files: **`AniStreamTV.wgt`** (Samsung Tizen, install with Apps2Samsung), **`AniStreamTVLite.wgt`** (Samsung, the Lite edition) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+, install with Downloader or Send Files to TV).
-**Redeploy the Cloudflare Worker** (`npx wrangler deploy`) and add the secret **`SPORTSRC_KEY`** (`npx wrangler secret put SPORTSRC_KEY`) if you want the SportSRC source: the licence key stays on the server, never in the app. The hosted TV player page (`/player.html`) is part of the same deploy.
+Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
+Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
 
-## What is new in v1.35
-- **ThunderStream** (new movie / TV Server): lists every torrent that its sources have for the title (MAYFEILDD and InMax), best first. Pick one in the list; the player menu's **Sources** row switches torrent. It says plainly when none of its sources answers (they are third-party add-ons and can go offline; MAYFEILDD was down when this was written).
-- **Android TV / Fire TV / phone app: torrents play on their own, no debrid and no streaming server** (like the Stremio app). A BitTorrent engine (libtorrent) is built into the `.apk` and serves the video on this device only (127.0.0.1:11470). The `.apk` is about 23 MB bigger. **Not tested on a real device or with real peers.**
-- **Debrid falls back to P2P:** if your debrid service does not have a torrent cached, it now uses P2P instead of failing.
-- **In the browser (website): in-page P2P** (WebTorrent). It only reaches WebRTC peers, which most of these torrents do not have, so it often finds nobody and says so after about 40 seconds per torrent (it tries up to 3). For reliable torrents in a browser use a debrid service or a streaming server.
-- **Samsung (.wgt):** no change. A web app cannot run BitTorrent; a native Samsung app (.tpk) is not part of this release.
-- **Redeploy the Cloudflare Worker** (`npx wrangler deploy`) to get the website changes.
-
-## What was new in v1.34
-- **Subtitles on every movie server.** Servers that report their playback clock (CineSrc, VidFast, VidCore, Videasy and the others in that family) already got AniStreamTV's subtitles. The plain players (the ones that never report a clock) used to say "use the player's CC". They now get the same subtitle rows plus a **Subtitle timer**: press OK on it when the film starts (OK pauses and resumes it, Left goes back 10 s) and the subtitles follow the timer; **Subtitle sync** then fine-tunes by half seconds. It is a timer, not the player's real clock: if you pause or seek inside the player, pause or move the timer too. The movie's own built-in subtitle button still works as before.
-- **Subtitles button:** dim when subtitles are off, lit with the language tag (EN, JA...) when on; larger icon; clearer subtitle text with a soft shadow.
-- **No clash with XPlayBox:** nothing in this release is named after XPlayBox, the Look setting is unchanged, and the new code adds no new stored settings.
-- **Not done:** the "UltimatiumTube player" is not part of this project (no such player exists in this source), so nothing was changed for it; nothing was tried on a real TV.
-
-## What was new in v1.33
-- **Skip recap** (anime): the Skip button now also appears for recaps, and "Skip intro, recap and outro automatically" covers it.
-- **Cleaner top bar** (Cinematic look): Anime, Movies, TV Shows, Live TV and Sports are written out; the smaller tools sit on the right as icons.
-- **Movie and show pages:** a **Cast** row (names with initials; no photos, no source gives them for free), the director, a **Trailer** button (YouTube trailer in an overlay, Back closes it), and HD artwork from **fanart.tv**: the title's own logo in the hero and on the page, and an HD background. The fanart.tv key lives in the Worker (`FANART_KEY`), never in the app. Not every film has a logo; those keep the plain title. fanart.tv has no videos, so previews are the trailers.
-- **New colours:** the purple and blue tints are gone: neutral near-black backgrounds and cards, one pink accent, a pink focus glow instead of cyan, and a plain top notice bar.
-- **Smoother motion** (Modern and Cinematic looks): pages fade in, rows rise in, the movie page slides up, buttons and cards ease, and the laptop site scrolls smoothly. Switched off for "reduce motion" and not applied to the Classic look (low-end TVs).
-- **New servers:** **Embed.su** (Zenith) and **MoviesAPI** (Nova), last in Auto. **Not added:** smashystream-offcial.cyou: it is a catalogue that says it has no API and no embeddable player.
-- **Not verified:** the two new servers could not be reached from the build machine, so whether they play (and whether they show ads) is untested; the trailer overlay and the motion have not been tried on a real TV (the Tizen 3 look stays Classic).
-- **Redeploy the Worker** and add the secret `FANART_KEY` (`npx wrangler secret put FANART_KEY`) for logos and backgrounds; without it cast and trailers still work.
-
-## What was new in v1.32
-- **Official notice:** a bar at the top of the app (and the top of the README) says *AniStreamTV apps are officially available on Unlinked, code 9B671025*.
-- **OmniRift is back in the Gamehub** (full app only, not Lite). It is hosted on the website like ClassiCube, so it needs internet; credit to @unboxingdetective. **Licence note:** OmniRift is not MIT and was taken out earlier "until it has a licence"; keep it only if you have the creator's permission. The CC BY-NC-ND head model is not shipped.
-- **Subtitle layers (beta):** when a movie shows two subtitle layers, open the player menu and set **Subtitle layers (beta)** to *Player only*: this removes AniStreamTV's own front layer. The other layer is drawn by the movie site inside its own frame and **cannot be touched** from the app, so if the remaining one is the unwanted one, switch Server instead.
-- **Anubis bot protection (kit, optional):** Anubis cannot run on Cloudflare Workers, so `deploy/anubis` (Docker + Caddy + policy) puts it in front of the website, and the Worker can refuse the website pages unless they came through it (`npx wrangler secret put ANUBIS_SECRET`). **Nothing changes until you run the Anubis server and set that secret.** The API, player, games and pairing pages stay open on purpose (the TV apps need them), so `/api` itself is not protected by it. Guide: docs/ANUBIS.md.
-- **Not tested on a real TV.**
-
-## What was new in v1.31
-- **DreamStream** (new sidebar section, not in Lite): opens FlyStream (flystream.net) as its own full page, with its own site, player and controls. AniStreamTV does not scrape, extract streams, use private APIs or touch any protection. **FlyStream refuses to be embedded** (it sends `X-Frame-Options: DENY` and answers framed pages with a decoy), so there is no in-app frame. **Android TV / Fire TV:** the app opens the site as a page, Back returns to the app. **Samsung:** tries the TV's own browser, otherwise a warning and then this window; press Return to come back (on some TVs Return closes the app, start it again and it reopens on DreamStream). "Check this device" shows what is possible. Details and test status: docs/DREAMSTREAM.md.
-- **Not verified:** the FlyStream page itself could not be rendered from the test machine (403 for a headless browser), and nothing was tested on a real TV.
-
-## What was new in v1.30
-- **Servers:** movie and TV players are now **Servers** with codenames (Nebula, Pulsar, Orion, Quasar, Helios, ...); the real player (cinesrc, vidfast, ...) is the small text on the right, in the movie page's Server list and in the player menu.
-- **New servers:** **BingeAPI** (Helios, 12 servers behind one player) and **VidSrc.mov** (Titan). **Removed:** VidSrc.to, VidSrc.me and VidSrc.cc (VidSrc.su stays).
-- **CineSrc (Nebula) gets 2.5 minutes** before Auto moves on to the next server (other servers still 1 minute); it is not counted as a failure.
-- **No more "sandbox not allowed" in movies:** hosted movie players run without a sandbox; the setting for it is gone.
-- **Player upgrade (Mac, laptop, TV):** works in Safari on Mac (native HLS, AirPlay, picture-in-picture, fullscreen with the webkit names), new buttons for mute, speed, picture-in-picture and AirPlay, scroll or trackpad for volume, a time tooltip on the seek bar, double-click fullscreen, and keys J / L (10 s), , and . (speed), + and - (volume), M, T and 0-9 (jump). **TV remote:** press Down to move onto the buttons, Left / Right to choose, OK to press, Up or Back to return to seeking; the bar stays while a button is chosen.
-- **Not added:** FlyStream (its embed page forbids framing and its API is behind a bot challenge), CloudWave (paid key and registered domains) and StreamyKe (key that must not be shipped in an app). See docs/SOURCE_ADS.md.
-
-## What was new in v1.29
-- **Sports → "Having trouble? Check this TV"** runs every step Sports needs on your own TV (device and engine, whether a click inside players is possible, each source's list, the hosted player page, Matchora's player host) and shows OK / FAILED with timings, so a problem can be read off the screen.
-- **Safety net on the TV apps:** if the TV refuses to open the hosted player page, the app now plays the stream inside the app after 4 seconds instead of doing nothing.
-- Team crests that came from `es.matchora.pro` (which does not answer for many viewers) load from `matchora.pro`.
-- Release workflow builds the APK with Java 17 (the runner's Java 25 broke it).
-
-## Live Sports (the Sports tab; not in Lite)
-- **Matches** with league-grouped cards, team crests, scores, a LIVE badge with the minute, viewers and channel counts; sport chips, **Live Now**, a 7-day picker in your time zone, **Only with channels**, a **League** row (English Premier League, La Liga, ... plus a full list), manual refresh and a quiet automatic refresh every minute. Your choices are remembered.
-- **Choose the source:** Matchora, SportSRC (football), StreamCenter and EmbedSportex. TheSportsDB supplies missing team crests. If a source fails, the error screen offers the others. New installs start on StreamCenter on a TV (no click needed) and on SportSRC elsewhere.
-- **Two ways to play:** the source's own embedded player, or (Matchora matches) a search of your own Stremio / Nuvio add-ons for the same TV channels, played in the normal player.
-- **On the TV apps** the player runs on a hosted https page (the apps are a local file, which many players refuse to load under) with channel switching and Back, and a **mouse pointer you move with the remote** (arrows move, OK clicks, CH+/CH- or Red/Green change channel, Blue reloads). On **Android TV** a click inside the player is a real tap injected by the app; the page says "Tap sent" or "Tap not sent". The Android app also refuses pop-up windows, and an **Ad block** switch blocks the ad networks the players load (off by default: some players wait for their ads).
-- Fixes found on the way: `es.matchora.pro` (does not answer for many viewers) is rewritten to `matchora.pro`; SportSRC leagues carry their country (Serie A of Brazil and Italy were mixed); no Sports frame is sandboxed (every player refuses it).
+## What is new in v1.19.0
+- **New custom anime player**: charcoal background, violet accents, clean typography and large TV-friendly controls. The browser's default video controls are never shown.
+- **New progress bar**: buffered track, played gradient, scrub knob, hover time preview and drag-to-seek on desktop and touch.
+- **Mobile layout**: two compact control rows with 44px touch targets, no overflow on phone widths, double-tap left/right to seek 10 seconds, and touch-friendly settings sheets.
+- **Shared player engines**: `player-engine.js` gives HTML5/HLS (Android + browsers) and Samsung AVPlay (Tizen) one control interface. AVPlay reports its own capabilities, so picture-in-picture and AirPlay stay hidden and volume/mute stay on the TV remote.
+- **Settings split into separate buttons**:
+  - **Quality** (`480p` / `Auto`): quality, audio and speed.
+  - **Subtitles** (CC): enable/disable, language, subtitle file, sync and position.
+  - **Source**: pick the anime source without opening the quality or subtitle panels.
+- **Player polish**: paused play indicator, restyled Skip Intro button, restyled settings panel, volume slider on HTML5, no native long-press/context menu on the video.
+- **Fixes carried into this release**: Android `MainActivity` semicolon fix so the APK compiles; APK build asserts the current `main.js` header.
 
 ## Honest limits
-- **Ads:** these free players earn through pop-ups and overlays. Every one of them refuses to run in a sandbox, so pop-ups cannot be blocked that way. SportSRC and StreamCenter showed the fewest pop-ups in testing; Matchora and EmbedSportex more.
-- **SportSRC's player starts only after a click on its play button.** On Android TV use the pointer (OK). **On a Samsung with a normal D-pad remote nothing can click inside a player** (no web API allows it); use another source, or a Magic Remote (point and click).
-- Whether a stream plays depends on the provider; "Channel unavailable" comes from their side.
-- Tested in a desktop browser against the real APIs, with the Android shell compiled; **not tested on a real TV or phone**. Samsung's behaviour when going Back from the hosted player page to the app is unverified (a second Back opens the web version if it cannot return).
-- VIPStreams is not included: its live catalogue is disabled and it has no match list.
+- Tested in the browser at phone and desktop sizes, with automated tests and the Tizen 4 compatibility check. Not tested on a physical Samsung TV or Android device.
+- AVPlay's volume and mute are controlled by the TV remote, not by on-screen controls.
+
+## Previous release
+See the GitHub releases page for v1.18.0 and older notes.

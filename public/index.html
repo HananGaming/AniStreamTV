@@ -283,7 +283,7 @@
   </section>
 
   <section id="player" class="hidden">
-    <video id="video" playsinline></video>
+    <video id="video" playsinline preload="metadata" controlslist="nodownload noplaybackrate noremoteplayback" tabindex="-1"></video>
     <iframe id="embedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin" allowfullscreen></iframe>
     <div id="liveHud" class="hidden">
       <div id="lhTop"><span id="lhClock"></span><span id="lhSleep"></span></div>
@@ -325,33 +325,49 @@
       </div>
       <div class="ehint">Left/Right move · Enter select · on the bar: Left/Right seek 10s · Up/Back hide</div>
     </div>
-    <div id="pmenu" class="hidden"><div class="mhead">Playback settings</div><div id="mrows"></div><div class="mhint">Up/Down select · Left/Right or Enter change · Back close</div></div>
+    <div id="pmenu" class="hidden"><div class="mhead" id="pmenuTitle">Video &amp; audio</div><div id="mrows"></div><div class="mhint">Up/Down select · Left/Right or Enter change · Back close</div></div>
+    <div id="pTapFx" class="hidden" aria-hidden="true"><b id="pTapFxT"></b></div>
     <div id="phud">
       <div class="ptop">
-        <button class="pbtn" data-act="back" title="Back"></button>
+        <button class="pbtn pback" data-act="back" title="Back" aria-label="Back"></button>
         <div id="pTitleBox"><div id="pTitle"></div><div id="pSub"></div></div>
+        <div class="pmeta" aria-hidden="true">
+          <span id="pEngineTag" class="pchip pengine">HTML5</span>
+          <span id="pQualityTag" class="pchip pqualitytag">Auto</span>
+        </div>
       </div>
-      <div id="pCenter"><div id="spinner"></div><div id="pMsg"></div></div>
+      <div id="pCenter">
+        <div id="pBigPlay" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div id="spinner"></div>
+        <div id="pMsg"></div>
+      </div>
       <div class="pbottom">
-        <div id="seek"><div id="seekBuf"></div><div id="seekBar"></div><div id="seekTip" class="hidden">0:00</div></div>
+        <div id="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="-1">
+          <div id="seekTrack"><div id="seekBuf"></div><div id="seekBar"></div><div id="seekScrub"></div></div>
+          <div id="seekTip" class="hidden">0:00</div>
+        </div>
         <div class="pctrl">
           <span id="pTime">0:00 / 0:00</span>
           <div class="pbtns">
-            <button class="pbtn" data-act="prev" title="Previous episode (P)"></button>
-            <button class="pbtn txt" data-act="rew" title="Back 10s">-10</button>
-            <button class="pbtn big" data-act="toggle" title="Play / Pause (Space)"></button>
-            <button class="pbtn txt" data-act="ff" title="Forward 10s">+10</button>
-            <button class="pbtn" data-act="next" title="Next episode (N)"></button>
+            <button class="pbtn" data-act="prev" title="Previous episode (P)" aria-label="Previous episode"></button>
+            <button class="pbtn skip10" data-act="rew" title="Back 10s" aria-label="Back 10 seconds"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>10</b></button>
+            <button class="pbtn big" data-act="toggle" title="Play / Pause (Space)" aria-label="Play or pause"></button>
+            <button class="pbtn skip10 fwd" data-act="ff" title="Forward 10s" aria-label="Forward 10 seconds"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>10</b></button>
+            <button class="pbtn" data-act="next" title="Next episode (N)" aria-label="Next episode"></button>
           </div>
           <div class="pright">
-            <button class="pbtn" data-act="mute" title="Mute (M) · scroll to change volume"></button>
-            <button class="pbtn txt" data-act="speed" title="Speed ( , and . )">1&times;</button>
-            <button class="pbtn" data-act="pip" title="Picture in picture (T)"></button>
-            <button class="pbtn txt" data-act="airplay" title="AirPlay" style="display:none">AirPlay</button>
-            <button class="pbtn txt" data-act="sources" title="Choose a source">Sources</button>
-            <button class="pbtn txt" data-act="menu" title="Quality / Subtitles / Source (Up or Q)">Auto</button>
-            <button class="pbtn" data-act="cc" title="Subtitles (C)"></button>
-            <button class="pbtn" data-act="fs" title="Fullscreen (F)"></button>
+            <div class="pvol">
+              <button class="pbtn" data-act="mute" title="Mute (M) · scroll to change volume" aria-label="Mute"></button>
+              <input id="pVol" class="pvolbar" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+            </div>
+            <button class="pbtn txt" data-act="speed" title="Speed ( , and . )" aria-label="Playback speed">1&times;</button>
+            <button class="pbtn" data-act="pip" title="Picture in picture (T)" aria-label="Picture in picture"></button>
+            <button class="pbtn txt" data-act="airplay" title="AirPlay" aria-label="AirPlay" style="display:none">AirPlay</button>
+            <button class="pbtn txt" data-act="sources" title="Choose a source" aria-label="Choose a source">Sources</button>
+            <button class="pbtn txt psource" data-act="srcmenu" title="Choose a source (S)" aria-label="Choose a source"><svg class="ic sourceicon" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg><span class="plabel">Source</span></button>
+            <button class="pbtn txt pquality" data-act="menu" title="Video quality, audio and speed (Up or Q)" aria-label="Video quality and audio">Auto</button>
+            <button class="pbtn" data-act="cc" title="Subtitles, language and position (C toggles on/off)" aria-label="Subtitles and language"></button>
+            <button class="pbtn" data-act="fs" title="Fullscreen (F)" aria-label="Fullscreen"></button>
           </div>
         </div>
       </div>
@@ -364,10 +380,10 @@
       <p class="nsub">Quick controls — everything below also works with the mouse / Magic Remote.</p>
       <div class="ngrid">
         <div><b>Remote</b><span>◄ ► ▲ ▼ move · <b>OK</b> select / play · <b>Return</b> back</span></div>
-        <div><b>In the player</b><span><b>▲ Up</b> opens Settings: Quality, Audio (Japanese / English dub), Subtitles (English, others) + sync, Speed, Source</span></div>
+        <div><b>In the player</b><span><b>▲ Up</b> quality &amp; audio · <b>CC</b> subtitles, language, file &amp; position · <b>Source</b> pick a source · Speed is under Quality</span></div>
         <div><b>Seek &amp; skip</b><span>◄ ► jump 10s · <b>OK</b> pause · ▼ show controls · <b>Skip Intro</b> button appears automatically</span></div>
         <div><b>Colour keys</b><span><b>Red</b> settings (or remove a Continue Watching card) · <b>Green</b> subtitles on/off</span></div>
-        <div><b>Laptop</b><span>Space pause · ←/→ 10s · <b>Q</b> or <b>S</b> settings · <b>C</b> subtitles · <b>F</b> fullscreen · <b>/</b> search</span></div>
+        <div><b>Laptop</b><span>Space pause · ←/→ 10s · <b>Q</b> quality · <b>S</b> source · <b>C</b> subtitles on/off · <b>F</b> fullscreen · <b>/</b> search</span></div>
       </div>
       <div class="nbtns">
         <button id="noticeOk" class="btn primary focusable">Got it</button>
@@ -378,7 +394,7 @@
   <div id="toast"></div>
 </div>
 <script async src="hls.min.js"></script>   <!-- hls.js 1.5.15 (Apache-2.0), bundled: no CDN needed, and async so the UI never waits for it -->
-<script src="start.js"></script>   <!-- opening animation, profiles, lock, look; then loads avp.js, iq.js, qr.js, iptv.js, main.js, live.js in that order -->
+<script src="start.js"></script>   <!-- opening animation, profiles, lock, look; then loads player-engine.js, avp.js, iq.js, qr.js, main.js, player.js, feed.js, sponsor.js in that order -->
 </body>
 </html>
 

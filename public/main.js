@@ -1424,6 +1424,11 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
 
   // ======================= Player =======================
   var video = $('video');
+  // Shared playback interface (player-engine.js): HTML5/HLS on Android + browsers, AVPlay on Samsung Tizen.
+  function eng() { return window.AniPlayerEngine ? window.AniPlayerEngine.current(video) : null; }
+  function engCaps() {
+    var e = eng(); return e ? e.capabilities() : { engine: 'html5', label: 'HTML5', pip: true, airplay: true, volume: true };
+  }
   function hud(show) {
     if (state.view !== 'player') return;
     var h = $('phud'); clearTimeout(state.hudTimer);
@@ -1439,8 +1444,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     var map = { back: 'back', prev: 'prev', next: 'next', cc: 'cc', fs: 'fs', pip: 'pip' };
     Object.keys(map).forEach(function (k) { document.querySelector('[data-act="' + k + '"]').innerHTML = ic(map[k]); });
     paintPlayBtn(); paintMute(); paintSpeed(); paintCC();
-    var ap = document.querySelector('[data-act="airplay"]'); if (ap && window.WebKitPlaybackTargetAvailabilityEvent) ap.style.display = '';          // Safari / Mac: AirPlay
-    if (!(document.pictureInPictureEnabled || video.webkitSetPresentationMode)) { var pb = document.querySelector('[data-act="pip"]'); if (pb) pb.style.display = 'none'; }
+    var c = engCaps();
+    var ap = document.querySelector('[data-act="airplay"]'); if (ap) ap.style.display = c.airplay ? '' : 'none';          // Safari / Mac: AirPlay
+    var pb = document.querySelector('[data-act="pip"]'); if (pb) pb.style.display = c.pip ? '' : 'none';
   }
   // D-pad control of the on-screen buttons: Down opens the row, Left / Right move, OK presses, Up or Back returns to seek mode
   function hudBtns() { var all = document.querySelectorAll('#phud .pbtn'), out = [], i; for (i = 0; i < all.length; i++) if (all[i].offsetParent !== null) out.push(all[i]); return out; }
@@ -1461,19 +1467,29 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     else return false;
     hudPaint(); hud(); return true;
   }
-  function paintMute() { var b = document.querySelector('[data-act="mute"]'); if (b) b.innerHTML = ic(video.muted || video.volume === 0 ? 'mute' : 'vol'); }
+  function paintMute() {
+    var b = document.querySelector('[data-act="mute"]'), e = eng(); if (!b) return;
+    b.innerHTML = ic((e ? e.getMuted() : video.muted) || (e ? e.getVolume() : video.volume) === 0 ? 'mute' : 'vol');
+  }
   function paintSpeed() { var b = document.querySelector('[data-act="speed"]'); if (b) b.innerHTML = (state.speed || 1) + '&times;'; }
   function volume(d) {                                                                            // wheel / keys: 5 % steps; unmutes
-    try { video.muted = false; video.volume = Math.max(0, Math.min(1, Math.round((video.volume + d) * 100) / 100)); } catch (e) { return; }
-    paintMute(); toast('Volume ' + Math.round(video.volume * 100) + '%'); hud();
+    var e = eng(); if (!engCaps().volume) { toast('Use the TV remote for volume'); return; }
+    try { if (e) { e.setMuted(false); e.setVolume(Math.round((e.getVolume() + d) * 100) / 100); } else { video.muted = false; video.volume = Math.max(0, Math.min(1, Math.round((video.volume + d) * 100) / 100)); } } catch (er) { return; }
+    paintMute(); toast('Volume ' + Math.round((e ? e.getVolume() : video.volume) * 100) + '%'); hud();
   }
-  function cycleSpeed(dir) { var i = Math.max(0, SPEEDS.indexOf(state.speed || 1)); state.speed = SPEEDS[(i + dir + SPEEDS.length) % SPEEDS.length]; try { video.playbackRate = state.speed; } catch (e) {} paintSpeed(); toast('Speed ' + state.speed + '×'); hud(); }
+  function cycleSpeed(dir) {
+    var i = Math.max(0, SPEEDS.indexOf(state.speed || 1)), e = eng(); state.speed = SPEEDS[(i + dir + SPEEDS.length) % SPEEDS.length];
+    if (e) e.setRate(state.speed); else { try { video.playbackRate = state.speed; } catch (er) {} }
+    paintSpeed(); toast('Speed ' + state.speed + '×'); hud();
+  }
   function togglePip() {
+    if (!engCaps().pip) { toast('Picture in picture is not available here'); return; }
     try {
+      var e = eng(); if (e) { e.pip(); return; }
       if (document.pictureInPictureElement && document.exitPictureInPicture) { document.exitPictureInPicture(); return; }
       if (video.requestPictureInPicture) { video.requestPictureInPicture().catch(function () { toast('Picture in picture is not available here'); }); return; }
       if (video.webkitSetPresentationMode) { video.webkitSetPresentationMode(video.webkitPresentationMode === 'picture-in-picture' ? 'inline' : 'picture-in-picture'); return; }
-    } catch (e) { /* fall through */ }
+    } catch (er) { /* fall through */ }
     toast('Picture in picture is not available here');
   }
   function airplay() { try { if (video.webkitShowPlaybackTargetPicker) video.webkitShowPlaybackTargetPicker(); else toast('AirPlay is not available here'); } catch (e) { toast('AirPlay is not available here'); } }
@@ -1980,7 +1996,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (a === 'back10') cinSeek(-10); else if (a === 'fwd10') cinSeek(10); else if (a === 'toggle') cinToggle();
     else if (a === 'cc') { var so = subOptions(); so.opts[(so.cur + 1) % so.opts.length].apply(); }
     else if (a === 'syncm' || a === 'syncp') { state.os.off = Math.max(-15, Math.min(15, Math.round((state.os.off + (a === 'syncp' ? 0.5 : -0.5)) * 10) / 10)); toast('Subtitle sync ' + (state.os.off >= 0 ? '+' : '') + state.os.off.toFixed(1) + 's'); }
-    else if (a === 'menu') { hideEbar(); openMenu(); }
+    else if (a === 'menu') { hideEbar(); openMenu('all'); }
     else if (a === 'exit') closePlayer();
     else if (a === 'seek') toast('Use Left / Right to seek 10s');
     paintEbar();
@@ -2408,9 +2424,13 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     $('setLite').innerHTML = (LITE ? '✔ Fast mode: On' : '✕ Fast mode: Off');
   }
   var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+  var MENU_PAGES = { quality: ['quality', 'q', 'audio', 'speed'], subs: ['subs', 'file', 'timer', 'sync', 'subpos', 'layers'], source: ['sources', 'source'] };
+  var MENU_TITLES = { quality: 'Video & audio', subs: 'Subtitles', source: 'Source', all: 'Playback settings' };
   function menuRows() {                                              // the hosted-player menu also gets the subtitle layers row (beta)
     var rows = menuRows0();
     if (rows && isVid(state.anime) && state.embed) { var at = rows.length; rows.forEach(function (r, i) { if (r && r.key === 'subs' && at === rows.length) at = i + 1; }); rows.splice(at, 0, layerRow()); }
+    var keys = MENU_PAGES[state.menuPage];
+    if (keys) rows = rows.filter(function (r) { return r && keys.indexOf(r.key) > -1; });
     return rows;
   }
   function menuRows0() {
@@ -2478,13 +2498,15 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (state.os.idx >= 0) rows.push(syncRow);
     rows.push(posRow);
     rows.push({ key: 'speed', label: 'Speed', value: (state.speed || 1) + '×', change: function (dir) {
-      var i = Math.max(0, SPEEDS.indexOf(state.speed || 1)); state.speed = SPEEDS[(i + dir + SPEEDS.length) % SPEEDS.length]; video.playbackRate = state.speed; } });
+      var i = Math.max(0, SPEEDS.indexOf(state.speed || 1)), e = eng(); state.speed = SPEEDS[(i + dir + SPEEDS.length) % SPEEDS.length];
+      if (e) e.setRate(state.speed); else video.playbackRate = state.speed; paintSpeed(); } });
     if (litePre.length && movie) rows.push(litePre[0]);
     rows.push(srcRow);
     return rows;
   }
   function renderMenu() {
     var rows = menuRows().filter(Boolean), box = $('mrows'); box.innerHTML = '';
+    if (!rows.length) { state.menuRows = rows; return; }
     if (state.menuIdx >= rows.length) state.menuIdx = rows.length - 1;
     state.menuRows = rows;
     rows.forEach(function (r, i) {
@@ -2493,7 +2515,14 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
       box.appendChild(d);
     });
   }
-  function openMenu() { state.menuIdx = Math.min(state.menuIdx || 0, 6); if (!state.os.osLoaded && !state.os.osLoading && state.anime) osFetchList(); state.menuOpen = true; $('pmenu').className = ''; renderMenu(); hud(); clearTimeout(state.hudTimer); }
+  function openMenu(page) {
+    page = MENU_PAGES[page] || page === 'all' ? page : 'quality';
+    if (state.menuPage !== page) { state.menuPage = page; state.menuIdx = 0; }
+    if (!state.os.osLoaded && !state.os.osLoading && state.anime) osFetchList();
+    state.menuOpen = true; $('pmenu').className = ''; if ($('pmenuTitle')) $('pmenuTitle').textContent = MENU_TITLES[page] || MENU_TITLES.quality;
+    renderMenu(); hud(); clearTimeout(state.hudTimer);
+  }
+  function toggleMenu(page) { if (state.menuOpen && state.menuPage === page) closeMenu(); else openMenu(page); }
   function closeMenu() { state.menuOpen = false; $('pmenu').className = 'hidden'; hud(); }
   function menuKey(k) {
     var n = state.menuRows.length;
@@ -2517,21 +2546,19 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (state.hasSoftSubs) osFetchList(function () { subAuto(); });
     var isHls = d.type === 'hls' || /m3u8/i.test(d.url);
     var safariNative = IS_SAFARI && isHls && !!video.canPlayType('application/vnd.apple.mpegurl') && d.provider !== 'direct';          // Safari (Mac, iPad) plays HLS natively: smoother and AirPlay-ready
-    if (isHls && window.Hls && Hls.isSupported() && !safariNative && !(window.AVP && AVP.use())) {   // Samsung AVPlay (avp.js) plays HLS itself
-      state.hls = newHls();
-      state.hls.loadSource(d.url);
-      state.hls.attachMedia(video);
-      state.netRetry = 0; state.mediaRetry = 0;
-      state.hls.on(Hls.Events.ERROR, function (_, e) {                       // self-heal before giving up
-        if (!e.fatal) return;
-        if (state.src && state.src.provider === 'direct' && !state.triedProxy && /manifestLoad|levelLoad/.test(e.details || '') && fallbackToProxy()) return;      // a typed-in address that the browser may not read (no cross-origin permission): the relay at once
-        if (e.type === Hls.ErrorTypes.NETWORK_ERROR && state.netRetry++ < 3) { state.hls.startLoad(); return; }
-        if (e.type === Hls.ErrorTypes.MEDIA_ERROR && state.mediaRetry++ < 3) { state.hls.recoverMediaError(); return; }
-        if (!fallbackToProxy() && !streamDead()) showPlayFail(e.details || 'playback error', video.currentTime);
-      });
-    } else {
-      video.src = d.url; // native HLS (Tizen/Safari) or mp4 (a WebTorrent file: its address is served by the page's own service worker)
-    }
+    state.netRetry = 0; state.mediaRetry = 0;
+    var e = eng();
+    state.hls = e && e.name === 'html5' ? e.load({ url: d.url, type: isHls ? 'hls' : 'file', nativeHls: safariNative }, {
+      makeHls: newHls,
+      onFatal: function (err) {                                               // self-heal before giving up
+        if (state.src && state.src.provider === 'direct' && !state.triedProxy && /manifestLoad|levelLoad/.test(err.details || '') && fallbackToProxy()) return;      // a typed-in address that the browser may not read (no cross-origin permission): the relay at once
+        if (err.type === Hls.ErrorTypes.NETWORK_ERROR && state.netRetry++ < 3) { state.hls.startLoad(); return; }
+        if (err.type === Hls.ErrorTypes.MEDIA_ERROR && state.mediaRetry++ < 3) { state.hls.recoverMediaError(); return; }
+        if (!fallbackToProxy() && !streamDead()) showPlayFail(err.details || 'playback error', video.currentTime);
+      }
+    }) : null;
+    if (!e) { if (isHls && window.Hls && Hls.isSupported() && !safariNative && !(window.AVP && AVP.use())) { state.hls = newHls(); state.hls.loadSource(d.url); state.hls.attachMedia(video); } else video.src = d.url; }
+    if (e && e.name === 'avplay') e.load({ url: d.url });                      // AVPlay opens HLS/TS/MP4 itself
     video.onloadedmetadata = function () {
       if (startAt > 5 && startAt < video.duration - 30) video.currentTime = startAt;
     };
@@ -2615,10 +2642,17 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
       }).catch(function () { if (tk0 === state.token) { d.type = 'file'; state.triedProxy = false; fallbackToProxy(); } });
       return true;
     }
-    if (/m3u8/i.test(d.proxyUrl) || d.type === 'hls') {
-      if (window.Hls && Hls.isSupported() && !(window.AVP && AVP.use())) { state.hls = newHls(); state.hls.loadSource(d.proxyUrl); state.hls.attachMedia(video); }
-      else video.src = d.proxyUrl;
-    } else video.src = d.proxyUrl;
+    var pg = eng();
+    if (pg && pg.name === 'html5') state.hls = pg.load({ url: d.proxyUrl, type: /m3u8/i.test(d.proxyUrl) || d.type === 'hls' ? 'hls' : 'file' }, {
+      makeHls: newHls,
+      onFatal: function (err) {
+        if (err.type === Hls.ErrorTypes.NETWORK_ERROR && state.netRetry++ < 3) { state.hls.startLoad(); return; }
+        if (err.type === Hls.ErrorTypes.MEDIA_ERROR && state.mediaRetry++ < 3) { state.hls.recoverMediaError(); return; }
+        if (!streamDead()) showPlayFail(err.details || 'playback error', video.currentTime);
+      }
+    });
+    else if (pg) { pg.load({ url: d.proxyUrl }); state.hls = null; }
+    else { state.hls = null; video.src = d.proxyUrl; }
     var pr = video.play(); if (pr && pr.catch) pr.catch(function () {});
     return true;
   }
@@ -2689,11 +2723,11 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (sk && sk.op && t >= sk.op.start - 1 && t < sk.op.end - 1) hit = { to: sk.op.end, label: 'Skip Intro' };
     else if (sk && sk.recap && t >= sk.recap.start - 1 && t < sk.recap.end - 1) hit = { to: sk.recap.end, label: 'Skip Recap' };
     else if (sk && sk.ed && t >= sk.ed.start - 1 && t < sk.ed.end - 1) hit = { to: sk.ed.end, label: 'Skip Outro' };
-    if (hit && store.get('ea_autoskip', false) === true && state.skipTo !== hit.to) { state.skipTo = hit.to; video.currentTime = hit.to; toast(hit.label + ' skipped'); return; }      // Settings: skip automatically
+    if (hit && store.get('ea_autoskip', false) === true && state.skipTo !== hit.to) { state.skipTo = hit.to; var se = eng(); if (se) se.seekTo(hit.to); else video.currentTime = hit.to; toast(hit.label + ' skipped'); return; }      // Settings: skip automatically
     if (hit) { state.skipTo = hit.to; b.innerHTML = hit.label + ' ' + ic('next'); if (b.className !== 'skipbtn show') b.className = 'skipbtn show'; }
     else if (b.className !== 'skipbtn hidden') b.className = 'skipbtn hidden';
   }
-  function doSkip() { if (state.skipTo) { video.currentTime = state.skipTo; $('skipBtn').className = 'skipbtn hidden'; hud(); } }
+  function doSkip() { if (state.skipTo) { var e = eng(); if (e) e.seekTo(state.skipTo); else video.currentTime = state.skipTo; $('skipBtn').className = 'skipbtn hidden'; hud(); } }
   video.addEventListener('ended', function () {
     if (state.liveOn) return;
     var a = state.anime;
@@ -2723,8 +2757,16 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     var cur = $('dEps').querySelector('.cur');
     setFocus(cur || $('dPlay'));
   }
-  function seek(sec) { if (video.duration) { video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + sec)); } toast((sec > 0 ? '+' : '') + sec + 's'); hud(); }
-  function togglePlay() { if (video.paused) { var p = video.play(); if (p && p.catch) p.catch(function () {}); } else video.pause(); hud(); }
+  function seek(sec) {
+    var e = eng(); if (video.duration) { if (e) e.seekBy(sec); else video.currentTime = Math.max(0, Math.min(video.duration, video.currentTime + sec)); }
+    toast((sec > 0 ? '+' : '') + sec + 's'); hud();
+  }
+  function togglePlay() {
+    var e = eng();
+    if (video.paused) { var p = e ? e.play() : video.play(); if (p && p.catch) p.catch(function () {}); }
+    else if (e) e.pause(); else video.pause();
+    hud();
+  }
   function stepEp(d) {
     var a = state.anime, n = state.ep + d;
     if (a.kind === 'movie') return;
@@ -2749,7 +2791,8 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function playerAct(a) {
     ({ back: closePlayer, toggle: togglePlay, rew: function () { seek(-10); }, ff: function () { seek(10); },
        prev: function () { stepEp(-1); }, next: function () { stepEp(1); }, cc: toggleCC, fs: toggleFS,
-       mute: function () { video.muted = !video.muted; paintMute(); toast(video.muted ? 'Muted' : 'Unmuted'); hud(); }, speed: function () { cycleSpeed(1); }, pip: togglePip, airplay: airplay, sources: openSources, menu: function () { state.menuOpen ? closeMenu() : openMenu(); } })[a]();
+       mute: function () { var e = eng(); if (!engCaps().volume) { toast('Use the TV remote for mute'); return; } if (e) e.setMuted(!e.getMuted()); else video.muted = !video.muted; paintMute(); toast((e ? e.getMuted() : video.muted) ? 'Muted' : 'Unmuted'); hud(); }, speed: function () { cycleSpeed(1); }, pip: togglePip, airplay: airplay, sources: openSources,
+       menu: function () { toggleMenu('quality'); }, cc: function () { toggleMenu('subs'); }, srcmenu: function () { toggleMenu('source'); } })[a]();
   }
   $('embedCtl').addEventListener('click', function (e) {
     var b = up(e.target, 'ectl'); if (!b) return;
@@ -2766,9 +2809,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (e.target.id === 'skipBtn' || up(e.target, 'skipbtn')) { doSkip(); return; }
     var b = up(e.target, 'pbtn');
     if (b) { playerAct(b.getAttribute('data-act')); return; }
-    if (e.target.id === 'seek' || e.target.parentNode.id === 'seek') {
-      var r = $('seek').getBoundingClientRect();
-      if (video.duration) video.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * video.duration;
+    if ($('seek').contains(e.target)) {
+      var r = $('seek').getBoundingClientRect(), en = eng();
+      if (video.duration) { var st = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * video.duration; if (en) en.seekTo(st); else video.currentTime = st; }
       hud(); return;
     }
     if (state.menuOpen && !up(e.target, 'mrow') && e.target.id !== 'pmenu' && !up(e.target, 'pmenu') && !up(e.target, 'pbtn')) { closeMenu(); return; }
@@ -2779,7 +2822,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   $('player').addEventListener('wheel', function (e) { if (state.view !== 'player' || state.embed || state.menuOpen) return; e.preventDefault(); volume(e.deltaY < 0 ? 0.05 : -0.05); }, { passive: false });   // trackpad / wheel = volume
   $('seek').addEventListener('mousemove', function (e) {                                                  // hover: the time under the pointer
     var r = $('seek').getBoundingClientRect(), tip = $('seekTip'); if (!video.duration) return;
-    var f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); tip.textContent = fmt(f * video.duration); tip.style.left = (f * 100) + '%'; tip.className = '';
+    var f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)); tip.textContent = fmt(f * video.duration); tip.style.left = (Math.max(.045, Math.min(.955, f)) * 100) + '%'; tip.className = '';
   });
   $('seek').addEventListener('mouseleave', function () { $('seekTip').className = 'hidden'; });
   video.addEventListener('volumechange', paintMute);
@@ -3143,7 +3186,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
           if (OLD_ENGINE && !state.embedHeard) { toast('The player has not started — press Down for controls, Up for Source, Back to exit'); return; }   // focusing a dead frame would swallow the remote
           try { $('embedFrame').focus(); } catch (e) {} toast('Player selected — press Back to exit');
         }
-        else if (k === KEY.UP || k === 81 || k === 83 || k === 403 || k === 457) openMenu();
+        else if (k === KEY.UP || k === 81 || k === 83 || k === 403 || k === 457) openMenu('all');
         return;
       }
       if (state.sheetOpen) { if (isBackKey(k)) { state.lastBack = Date.now(); closeSources(); } else sourcesKey(k); return; }
@@ -3155,7 +3198,8 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
       else if (k === KEY.ENTER || k === KEY.SPACE || k === KEY.PLAYPAUSE || k === KEY.PLAY || k === KEY.PAUSE) togglePlay();
       else if (k === KEY.LEFT || k === KEY.RW) seek(-10);
       else if (k === KEY.RIGHT || k === KEY.FF) seek(10);
-      else if (k === KEY.UP || k === 81 || k === 83 || k === 403 || k === 457) openMenu();      // Up / Q / S / red / info
+      else if (k === KEY.UP || k === 81 || k === 403 || k === 457) openMenu('quality');      // Up / Q / info: quality & audio
+      else if (k === 83) openMenu('source');                                                  // S: source
       else if (k === KEY.DOWN) hudFocusEnter();
       else if (k === 70) toggleFS();
       else if (k === 77) playerAct('mute');
@@ -3164,7 +3208,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
       else if (k === 188) cycleSpeed(-1); else if (k === 190) cycleSpeed(1);                                // , and . : slower / faster
       else if (k === 187 || k === 107 || k === 61) volume(0.05); else if (k === 189 || k === 109 || k === 173) volume(-0.05);   // + / -
       else if (k === 84) togglePip();                                                                      // T: picture in picture
-      else if (k >= 48 && k <= 57 && video.duration) { video.currentTime = video.duration * (k - 48) / 10; hud(); }   // 0-9: jump to 0 %-90 %
+      else if (k >= 48 && k <= 57 && video.duration) { var pe = eng(), pt = video.duration * (k - 48) / 10; if (pe) pe.seekTo(pt); else video.currentTime = pt; hud(); }   // 0-9: jump to 0 %-90 %
       else if (k === 67 || k === 404) toggleCC();
       else if (k === 78) stepEp(1);
       else if (k === 80) stepEp(-1);
@@ -3231,7 +3275,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   // ======================= Bridge for public/live.js (Live TV) =======================
   var EA = window.EA = { state: state, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
     card: card, keyOf: keyOf, progOf: progOf, getProg: getProg, getHist: getHist, inList: inList, listItem: listItem, openDetail: openDetail, aniQuery: aniQuery, aniMap: aniMap, tname: tname, airIn: airIn, fmtTime: fmtTime, paintAir: paintAir, paintAirBadges: paintAirBadges, makeRow: makeRow, showHero: showHero, refreshDetailTags: refreshDetailTags, ST_LABEL: ST_LABEL, feed: null,
-    hasCls: hasCls, up: up, srcOpts: srcOpts, play: function (a, ep, t) { return play(a, ep, t); }, IS_TV: IS_TV, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, stopVideo: stopVideo, addons: function () { return { n: addonList().length, list: addonsParam(), names: addonNamesParam() }; }, showTab: showTab, paintTabs: paintTabs, live: null };
+    hasCls: hasCls, up: up, srcOpts: srcOpts, play: function (a, ep, t) { return play(a, ep, t); }, IS_TV: IS_TV, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, stopVideo: stopVideo, addons: function () { return { n: addonList().length, list: addonsParam(), names: addonNamesParam() }; }, showTab: showTab, paintTabs: paintTabs, live: null,
+    player: { toggle: togglePlay, seekBy: seek, seekTo: function (t) { var e = eng(); if (e) e.seekTo(t); else video.currentTime = t; },
+      refresh: function () { paintPlayBtn(); paintMute(); paintSpeed(); paintCC(); setQualityLabel(); } } };
 
   // ======================= Init =======================
   try {

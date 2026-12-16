@@ -124,4 +124,23 @@
     available: function () { return !!av(); }, failed: function () { return failed; },
     _end: endSession, _reset: function () { failed = false; }
   };
+
+  // Shared player interface (player-engine.js): AVPlay is the Tizen engine, selected while use() is true.
+  // The custom UI drives it through the same methods as the HTML5 engine; volume/mute stay on the TV remote,
+  // PiP and AirPlay do not exist here, and HLS/TS/MP4 are decoded by the TV instead of hls.js.
+  if (window.AniPlayerEngine) {
+    window.AniPlayerEngine.register('avplay', 10, function () { return use(); }, function (v) {
+      var base = window.AniPlayerEngine.videoControls(v);
+      base.name = 'avplay';
+      base.label = 'Samsung AVPlay';
+      base.capabilities = function () {
+        return { engine: 'avplay', label: 'Samsung AVPlay', pip: false, airplay: false, volume: false,
+                 rate: true, seek: true, hls: false, nativeHls: true };
+      };
+      base.load = function (src) { v.src = src.url; return null; };   // the src setter above opens the stream in AVPlay
+      base.pipSupported = function () { return false; };
+      base.pip = function () {};
+      return base;
+    });
+  }
 }());
