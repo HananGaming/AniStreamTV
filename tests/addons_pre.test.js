@@ -20,6 +20,17 @@ test('Anime playback can use the add-ons: AniList id -> IMDb id, then lib/lite.j
   assert.ok(/function addonPlay\(d, startAt, tk\)/.test(m) && m.includes('state.addonTried = true'));
 });
 
+test('Any Stremio / Nuvio add-on (with debrid) is pickable as the anime source in Settings and in the player', () => {
+  const m = read('public/main.js');
+  assert.match(m, /var SOURCES = \['auto', 'addon'/);
+  assert.match(m, /var SRC_NAMES = \{ auto: [^\n]*addon:/);
+  assert.match(m, /\['ea_via', 'Anime source', 'auto'[^\n]*\['addon',/);
+  assert.match(m, /function addonSrcLabel\(\)[\s\S]*?debridName/);
+  assert.ok(m.includes("state.via === 'addon'") && m.includes("if (addP && (lonly || state.via === 'addon'))"), 'Source row plays from every add-on and debrid');
+  assert.ok(m.includes('if (litePre.length) rows.push(litePre[0]);'), 'anime Source page has the Sources list');
+  assert.ok(m.includes('/^(auto|addon|animex|anikoto|animeyubi|aniwaves)$/'), 'saved add-on source is accepted');
+});
+
 test('Stremio account sign-in runs in the phone browser and reaches the TV through the pairing box (no KV writes)', () => {
   const h = read('public/add.html'), a = read('api/index.js');
   assert.ok(h.includes("api.strem.io/api/") && h.includes('AddonCollectionGet'));
