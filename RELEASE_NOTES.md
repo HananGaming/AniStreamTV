@@ -1,13 +1,14 @@
-# AniStreamTV — v1.20.4
+# AniStreamTV — v1.20.5
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
 Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
 
-## What is new in v1.20.4
-- **Other sources**: the extension catalog now has **AnimeGG** and **KickAssAnime** (English anime, HLS/MP4) and **Hentaisea** (English subtitles, 18+) instead of the Spanish-subtitle sites.
-- **Separate JSON files**: `public/extensions/animegg.json`, `kaa.json`, `hentaisea.json`; add any one by pasting it or its `https://…/extensions/<name>.json` link.
-- **New provider engines**: `animegg` and `kaa` entries with `"type": "provider"` run server-side in `api/index.js`, so they also work as a Source option.
-- Still switchable one by one in Settings → Extra sources → Site extensions (JSON); nothing on by default.
+## What is new in v1.20.5
+- **Anikage** provider (English anime, HLS + English soft-subs), **Hstream** provider (18+, MP4 720p + English VTT), **HentaiHaven** provider (18+, HLS).
+- **Haho.moe** JSON site extension (18+, follows the embed to a direct MP4).
+- **One JSON for many anime providers**: `public/extensions/anime.json` (AnimeX, AnimeYubi, AniKoto, AniWaves, AnimeGG, KickAssAnime, Anikage, Hstream, HentaiHaven); 18+ site entries in their own files (`hentaisea.json`, `hentaimama.json`, `haho.json`).
+- **Every source is its own entry**: the Source row lists each add-on and each site extension separately (no more merged "Your sources"); picking one asks only that source.
+- **Hentaimama**: search -> series -> episode -> AJAX player contents -> follows the `?dt_embed=hls` iframe to the stream.
 
 ## What was new in v1.20.0
 - **Stremio / Nuvio / debrid source**: pick **Stremio / Nuvio / sites & debrid** under Settings → Anime source or in the player Source menu. All enabled Stremio and Nuvio add-ons are asked, and torrents use your debrid account or the built-in P2P engine.

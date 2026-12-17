@@ -8,22 +8,18 @@
   <meta name="10630b4d5a4964e45604d8878c8a03217b62a0e5" content="10630b4d5a4964e45604d8878c8a03217b62a0e5" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0f0e0e">
+<meta name="theme-color" content="#0c0a18">
 <title>AniStreamTV Lite — your add-ons, IPTV, direct streams and public-domain films for Samsung TVs</title>
 <meta name="description" content="AniStreamTV Lite: a remote-friendly player for your own Stremio add-ons, debrid account, IPTV playlist and direct streams on Samsung TVs. Nothing built in, everything you add.">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta name="keywords" content="free IPTV player, IPTV player Samsung Tizen, IPTV player Android TV, IPTV player Fire TV, M3U player, Xtream Codes player, IPTV EPG, AquaPlay IPTV alternative, anime app Samsung TV, English dub anime, Tizen wgt, Apps2Samsung, sideload IPTV app">
-<link rel="canonical" href="https://anistreamtv.example/">
+<meta name="keywords" content="anime app, English dub anime, English sub anime, AniList, Samsung Tizen, Android TV, Fire TV, anime streaming">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AniStreamTV">
-<meta property="og:title" content="AniStreamTV: Anime, Movie, TV Show &amp; IPTV App for Samsung &amp; Android TV">
+<meta property="og:title" content="AniStreamTV: English sub &amp; dub anime app for Samsung &amp; Android TV">
 <meta property="og:description" content="AniStreamTV Lite: a remote-friendly player for your own Stremio add-ons, debrid account, IPTV playlist and direct streams on Samsung TVs. Nothing built in, everything you add.">
-<meta property="og:url" content="https://anistreamtv.example/">
-<meta property="og:image" content="https://anistreamtv.example/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="AniStreamTV — English sub &amp; dub anime app for Samsung Tizen TVs">
 <meta name="twitter:description" content="AniStreamTV Lite: a remote-friendly player for your own Stremio add-ons, debrid account, IPTV playlist and direct streams on Samsung TVs. Nothing built in, everything you add.">
-<meta name="twitter:image" content="https://anistreamtv.example/og.png">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="alternate icon" href="icon.png">
 <script src="novars.js"></script>   <!-- adds styles.css; on engines without CSS variables (Tizen 3) it writes the variables into it first -->
@@ -53,23 +49,17 @@
 <noscript><main style="font:16px/1.6 system-ui,sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;color:#f6f6f6;background:#0f0e0e">
 <h1>AniStreamTV — English sub &amp; dub anime app for Samsung Tizen TVs</h1>
 <p>Free, open-source anime streaming app built for Samsung Tizen smart TVs (2018 / Tizen 4.0 and newer), with English subtitles, English dub, remote-first controls, automatic source switching and AniList sync. It also runs in any browser — enable JavaScript to use it here.</p>
-<p><a style="color:#8b5cf6" href="/about">About, install guide and FAQ</a> · <a style="color:#8b5cf6" href="https://github.com/HananGaming/AniStreamTV/releases/latest/download/AniStreamTV.wgt">Download AniStreamTV.wgt</a> · <a style="color:#8b5cf6" href="https://github.com/HananGaming/AniStreamTV">GitHub</a></p>
+<p><a style="color:#966eff" href="/about">About, install guide and FAQ</a> · <a style="color:#966eff" href="https://github.com/HananGaming/AniStreamTV">GitHub (AniStreamTV)</a></p>
 </main></noscript>
 <div id="app">
-  <div id="offBar">AniStreamTV apps are officially available on <b>Unlinked</b> &middot; code <b>9B671025</b></div>
   <header id="nav">
     <div class="brand"><img src="logo.svg" alt="" class="logo"><span class="bt">Ani<b>Stream</b>TV</span></div>
     <nav id="tabs">
       <button class="tab focusable" data-tab="home"></button>
-      <button class="tab focusable" data-tab="movies"></button>
-      <button class="tab focusable" data-tab="tv"></button>
-      <button class="tab focusable" data-tab="live"></button>
-      <button class="tab focusable" data-tab="sports"></button>
-      <button class="tab focusable" data-tab="dream"></button>
       <button class="tab focusable" data-tab="schedule"></button>
-      <button class="tab focusable" data-tab="games"></button>
-      <button class="tab focusable" data-tab="direct"></button>
-      <button class="tab focusable" data-tab="search"></button>
+      <button class="tab focusable" data-tab="genres"></button>
+      <button class="tab focusable" data-tab="profiles"></button>
+            <button class="tab focusable" data-tab="search"></button>
       <button class="tab focusable" data-tab="list"></button>
       <button class="tab focusable" data-tab="history"></button>
       <button class="tab focusable" data-tab="account"></button>
@@ -100,34 +90,6 @@
     <div id="rows"></div>
   </main>
 
-  <main id="viewLive" class="view hidden">
-    <div id="liveWrap">
-      <aside id="liveRail">
-        <button id="livePlBtn" class="focusable" title="Playlists"><span class="plav" id="livePlAv">TV</span><span class="plt"><b id="livePlName">Live TV</b><i id="livePlSub"></i></span><span class="plc">&#9662;</span></button>
-        <div id="liveRailList" class="vl"></div>
-      </aside>
-      <section id="liveMain">
-        <div id="liveTools">
-          <div class="lsearch"><input id="liveSearch" class="focusable" type="text" placeholder="Search channels…" autocomplete="off" spellcheck="false"></div>
-          <button id="liveSort" class="btn sm focusable"></button>
-          <button id="liveRefresh" class="btn sm focusable"></button>
-          <button id="liveSet" class="btn sm focusable"></button>
-        </div>
-        <div id="liveStatus"></div>
-        <div id="liveList" class="vl"></div>
-        <div id="liveHint"></div>
-      </section>
-      <aside id="liveInfo">
-        <div id="liInfLogo"></div>
-        <h3 id="liInfName"></h3>
-        <div id="liInfMeta"></div>
-        <div id="liInfNow"></div>
-        <div id="liInfNext"></div>
-        <div id="liInfKeys"></div>
-      </aside>
-    </div>
-    <div id="liveEmpty" class="hidden"></div>
-  </main>
 
   <main id="viewSearch" class="view hidden">
     <div class="pagehead">
@@ -138,10 +100,6 @@
     <div id="searchMsg" class="msg"></div>
     <div id="searchGrid" class="cards"></div>
   </main>
-
-  <main id="viewSports" class="view hidden"></main>
-
-  <main id="viewDream" class="view hidden"></main>
 
   <main id="viewSchedule" class="view hidden">
     <div class="pagehead"><h2>Schedule</h2></div>
@@ -158,23 +116,26 @@
     <div id="listGrid" class="cards"></div>
   </main>
 
-  <main id="viewDirect" class="view hidden">
-    <div class="pagehead"><h2>Direct stream</h2></div>
-    <div id="dirPanel">
-      <p class="hint">Play any stream you have the right to watch: paste an HLS (.m3u8) or video (.mp4) address. Everything stays on this TV.</p>
-      <input id="dirUrl" class="focusable" type="text" placeholder="https://example.com/live/stream.m3u8" autocomplete="off" spellcheck="false">
-      <input id="dirName" class="focusable" type="text" placeholder="Name (optional)" autocomplete="off" spellcheck="false">
-      <div class="setrow"><button id="dirPlay" class="btn primary focusable">Play</button><button id="dirSave" class="btn focusable">Save</button><button id="dirPhone" class="btn focusable">Send from phone</button></div>
-      <div id="dirInfo" class="hint"></div><div id="dirQr"></div>
-      <h3 style="margin-top:1.4rem">Saved streams</h3>
-      <div id="dirList" class="msets"></div>
-    </div>
+
+
+  <main id="viewGenres" class="view hidden">
+    <div class="pagehead"><h2>Genres</h2><button id="genSort" class="btn focusable">Sort</button><button id="genAdult" class="btn focusable">18+ only</button></div>
+    <input id="genSearch" class="focusable" type="text" placeholder="Search in this genre or tag (English titles)…" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <div id="genreFilters" class="chips"></div>
+    <div id="genreChips" class="chips"></div>
+    <div id="genreMsg" class="msg"></div>
+    <div id="genreGrid" class="cards"></div>
   </main>
 
-  <main id="viewGames" class="view hidden">
-    <div class="pagehead"><h2>Gamehub</h2></div>
-    <p class="hint gh-lead">Games you can play right here. They load from the internet; a game pad works too.</p>
-    <div id="gamesGrid" class="gh-grid"></div>
+  <main id="viewProfiles" class="view hidden">
+    <div class="pagehead"><h2>Profiles</h2></div>
+    <div id="profGrid" class="cards prof-grid"></div>
+    <div class="setrow prof-actions">
+      <button id="profSwitchBtn" class="btn focusable">Switch profile</button>
+      <button id="profAddBtn" class="btn focusable">Add a profile</button>
+      <button id="profLockBtn" class="btn focusable">Profile lock</button>
+      <button id="profManageBtn" class="btn focusable">Manage profiles</button>
+    </div>
   </main>
 
   <main id="viewHistory" class="view hidden">
@@ -246,8 +207,8 @@
       <h3 style="margin-top:1.6rem">Profile</h3>
       <p class="hint">Each profile has its own list, history, progress and AniList link.</p>
       <div id="setProf" class="msets"></div>
-      <h3 style="margin-top:1.6rem">Extra sources (all optional)</h3>
-      <p class="hint">Nothing here is needed to watch. Add Stremio / Nuvio add-ons and a debrid account for more movie and TV sources that play in our own player (they also work on older TVs), or a CinePro Core server.</p>
+      <h3 style="margin-top:1.6rem">Add-ons &amp; debrid</h3>
+      <p class="hint">Nothing here is needed to watch. Add Stremio / Nuvio add-ons for extra anime sources, and a debrid account so torrent entries from those add-ons play without waiting. Both are optional; add-ons run on our server, so they work on older TVs too.</p>
       <div id="setExtra" class="msets"></div>
       <div id="setXBox" class="hidden"></div>
       <h3 style="margin-top:1.6rem">Stream server</h3>
@@ -310,11 +271,6 @@
     </div>
   </section>
 
-  <section id="gameView" class="hidden">
-    <iframe id="gameFrame" title="Game" allow="gamepad; autoplay; fullscreen" allowfullscreen></iframe>
-    <div id="gameBar"><button id="gameExit" class="focusable">&#9664; Back: leave the game</button><span id="gameCredit"></span></div>
-  </section>
-
   <section id="spSheet" class="hidden"><div id="spSheetBox"></div></section>
 
   <section id="spPlayer" class="hidden">
@@ -328,7 +284,7 @@
   </section>
 
   <section id="player" class="hidden">
-    <video id="video" playsinline></video>
+    <video id="video" playsinline preload="metadata" controlslist="nodownload noplaybackrate noremoteplayback" tabindex="-1"></video>
     <iframe id="embedFrame" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" referrerpolicy="origin" allowfullscreen></iframe>
     <div id="liveHud" class="hidden">
       <div id="lhTop"><span id="lhClock"></span><span id="lhSleep"></span></div>
@@ -370,33 +326,49 @@
       </div>
       <div class="ehint">Left/Right move · Enter select · on the bar: Left/Right seek 10s · Up/Back hide</div>
     </div>
-    <div id="pmenu" class="hidden"><div class="mhead">Playback settings</div><div id="mrows"></div><div class="mhint">Up/Down select · Left/Right or Enter change · Back close</div></div>
+    <div id="pmenu" class="hidden"><div class="mhead" id="pmenuTitle">Video &amp; audio</div><div id="mrows"></div><div class="mhint">Up/Down select · Left/Right or Enter change · Back close</div></div>
+    <div id="pTapFx" class="hidden" aria-hidden="true"><b id="pTapFxT"></b></div>
     <div id="phud">
       <div class="ptop">
-        <button class="pbtn" data-act="back" title="Back"></button>
+        <button class="pbtn pback" data-act="back" title="Back" aria-label="Back"></button>
         <div id="pTitleBox"><div id="pTitle"></div><div id="pSub"></div></div>
+        <div class="pmeta" aria-hidden="true">
+          <span id="pEngineTag" class="pchip pengine">HTML5</span>
+          <span id="pQualityTag" class="pchip pqualitytag">Auto</span>
+        </div>
       </div>
-      <div id="pCenter"><div id="spinner"></div><div id="pMsg"></div></div>
+      <div id="pCenter">
+        <div id="pBigPlay" aria-hidden="true"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div id="spinner"></div>
+        <div id="pMsg"></div>
+      </div>
       <div class="pbottom">
-        <div id="seek"><div id="seekBuf"></div><div id="seekBar"></div><div id="seekTip" class="hidden">0:00</div></div>
+        <div id="seek" role="slider" aria-label="Seek" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" tabindex="-1">
+          <div id="seekTrack"><div id="seekBuf"></div><div id="seekBar"></div><div id="seekScrub"></div></div>
+          <div id="seekTip" class="hidden">0:00</div>
+        </div>
         <div class="pctrl">
           <span id="pTime">0:00 / 0:00</span>
           <div class="pbtns">
-            <button class="pbtn" data-act="prev" title="Previous episode (P)"></button>
-            <button class="pbtn txt" data-act="rew" title="Back 10s">-10</button>
-            <button class="pbtn big" data-act="toggle" title="Play / Pause (Space)"></button>
-            <button class="pbtn txt" data-act="ff" title="Forward 10s">+10</button>
-            <button class="pbtn" data-act="next" title="Next episode (N)"></button>
+            <button class="pbtn" data-act="prev" title="Previous episode (P)" aria-label="Previous episode"></button>
+            <button class="pbtn skip10" data-act="rew" title="Back 10s" aria-label="Back 10 seconds"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>10</b></button>
+            <button class="pbtn big" data-act="toggle" title="Play / Pause (Space)" aria-label="Play or pause"></button>
+            <button class="pbtn skip10 fwd" data-act="ff" title="Forward 10s" aria-label="Forward 10 seconds"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg><b>10</b></button>
+            <button class="pbtn" data-act="next" title="Next episode (N)" aria-label="Next episode"></button>
           </div>
           <div class="pright">
-            <button class="pbtn" data-act="mute" title="Mute (M) · scroll to change volume"></button>
-            <button class="pbtn txt" data-act="speed" title="Speed ( , and . )">1&times;</button>
-            <button class="pbtn" data-act="pip" title="Picture in picture (T)"></button>
-            <button class="pbtn txt" data-act="airplay" title="AirPlay" style="display:none">AirPlay</button>
-            <button class="pbtn txt" data-act="sources" title="Choose a source">Sources</button>
-            <button class="pbtn txt" data-act="menu" title="Quality / Subtitles / Source (Up or Q)">Auto</button>
-            <button class="pbtn" data-act="cc" title="Subtitles (C)"></button>
-            <button class="pbtn" data-act="fs" title="Fullscreen (F)"></button>
+            <div class="pvol">
+              <button class="pbtn" data-act="mute" title="Mute (M) · scroll to change volume" aria-label="Mute"></button>
+              <input id="pVol" class="pvolbar" type="range" min="0" max="100" step="1" value="100" aria-label="Volume">
+            </div>
+            <button class="pbtn txt" data-act="speed" title="Speed ( , and . )" aria-label="Playback speed">1&times;</button>
+            <button class="pbtn" data-act="pip" title="Picture in picture (T)" aria-label="Picture in picture"></button>
+            <button class="pbtn txt" data-act="airplay" title="AirPlay" aria-label="AirPlay" style="display:none">AirPlay</button>
+            <button class="pbtn txt" data-act="sources" title="Choose a source" aria-label="Choose a source">Sources</button>
+            <button class="pbtn txt psource" data-act="srcmenu" title="Choose a source (S)" aria-label="Choose a source"><svg class="ic sourceicon" viewBox="0 0 24 24"><path d="M11.99 18.54l-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z"/></svg><span class="plabel">Source</span></button>
+            <button class="pbtn txt pquality" data-act="menu" title="Video quality, audio and speed (Up or Q)" aria-label="Video quality and audio">Auto</button>
+            <button class="pbtn" data-act="cc" title="Subtitles, language and position (C toggles on/off)" aria-label="Subtitles and language"></button>
+            <button class="pbtn" data-act="fs" title="Fullscreen (F)" aria-label="Fullscreen"></button>
           </div>
         </div>
       </div>
@@ -409,11 +381,10 @@
       <p class="nsub">Quick controls — everything below also works with the mouse / Magic Remote.</p>
       <div class="ngrid">
         <div><b>Remote</b><span>◄ ► ▲ ▼ move · <b>OK</b> select / play · <b>Return</b> back</span></div>
-        <div><b>In the player</b><span><b>▲ Up</b> opens Settings: Quality, Audio (Japanese / English dub), Subtitles (English, others) + sync, Speed, Source</span></div>
+        <div><b>In the player</b><span><b>▲ Up</b> quality &amp; audio · <b>CC</b> subtitles, language, file &amp; position · <b>Source</b> pick a source · Speed is under Quality</span></div>
         <div><b>Seek &amp; skip</b><span>◄ ► jump 10s · <b>OK</b> pause · ▼ show controls · <b>Skip Intro</b> button appears automatically</span></div>
         <div><b>Colour keys</b><span><b>Red</b> settings (or remove a Continue Watching card) · <b>Green</b> subtitles on/off</span></div>
-        <div><b>Laptop</b><span>Space pause · ←/→ 10s · <b>Q</b> or <b>S</b> settings · <b>C</b> subtitles · <b>F</b> fullscreen · <b>/</b> search</span></div>
-        <div><b>Movies &amp; TV</b><span>Pick <b>Source</b> and <b>Quality</b> on the movie or show page before pressing Play</span></div>
+        <div><b>Laptop</b><span>Space pause · ←/→ 10s · <b>Q</b> quality · <b>S</b> source · <b>C</b> subtitles on/off · <b>F</b> fullscreen · <b>/</b> search</span></div>
       </div>
       <div class="nbtns">
         <button id="noticeOk" class="btn primary focusable">Got it</button>
@@ -425,6 +396,7 @@
 </div>
 <script async src="hls.min.js"></script>   <!-- hls.js 1.5.15 (Apache-2.0), bundled: no CDN needed, and async so the UI never waits for it -->
 <script>window.EA_LITE = 1;</script>
-<script src="start.js"></script>   <!-- opening animation, profiles, lock, look; then loads avp.js, iq.js, qr.js, iptv.js, main.js, live.js in that order -->
+<script src="start.js"></script>   <!-- opening animation, profiles, lock, look; then loads player-engine.js, avp.js, iq.js, qr.js, main.js, player.js, feed.js, sponsor.js in that order -->
 </body>
 </html>
+

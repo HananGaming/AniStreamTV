@@ -247,7 +247,7 @@ async function avGet0(pathname) {
   return res.json();
 }
 const AV_ORDER = ['anizone', 'anikoto', 'animegg', 'kaa', 'animenosub', 'aniwaves', 'senshi'];
-const AV_ALL = [...AV_ORDER, 'anipm', 'animedunya', 'animeonsen', 'mkissa'];
+const AV_ALL = [...AV_ORDER, 'anipm', 'animedunya', 'animeonsen', 'mkissa', 'reanime'];
 // Keep several subtitle tracks (English variants first, then Japanese and a few other languages) so the player can offer a language choice.
 const LANG_CODES = { english: 'en', japanese: 'ja', spanish: 'es', portuguese: 'pt', french: 'fr', german: 'de', arabic: 'ar', italian: 'it', indonesian: 'id', russian: 'ru' };
 function avSubtitles(list) {
@@ -296,7 +296,7 @@ async function viaAnivexa(anilistId, ep, only, audio) {
   if (!anilistId) throw new Error('no anilist id');
   const aud = audio === 'dub' ? 'dub' : 'sub';
   const order = (only && AV_ALL.includes(only) ? [only] : AV_ORDER).filter(p => aud === 'sub' || p !== 'anizone');   // AniZone has no separate dub (its HLS carries an English audio track)
-  const T = 14000;
+  const T = 22000;
   if (globalThis.__AV_WORKER && !(only && AV_ALL.includes(only))) {
     // Cloudflare Workers allow only a handful of outgoing requests per call: try the reliable providers one at a time
     const seq = ['animegg', 'aniwaves', 'kaa', 'anikoto', 'senshi', 'animenosub', 'anizone'].filter(p => order.includes(p));
@@ -369,6 +369,111 @@ async function viaAnimex(anilistId, ep, audio) {
   }
 }
 
+// 0g) Anikage (anikage.cc JSON API): browse search -> /api/media/anime/{slug}/episodes -> servers -> sources -> og.bakayaro.live/stream/<token>
+const AK = 'https://anikage.cc';
+async function akJson(path) {
+  const r = await fetch(AK + path, { headers: { 'User-Agent': UA, Accept: 'application/json', Referer: AK + '/' }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('anikage HTTP ' + r.status);
+  return r.json();
+}
+async function viaAnikage(titles, ep, audio) {
+  const names = titles.slice(0, 3);
+  let hit = null;
+  for (const q of names) {
+    const d = await akJson('/api/media/anime/browse?page=1&perPage=10&q=' + encodeURIComponent(q));
+    const list = (d.data || []).map(x => ({ x, name: (x.title && (x.title.english || x.title.romaji)) || '' }));
+    hit = bestMatch(list, titles, i => i.name, 60);
+    if (hit) break;
+  }
+  if (!hit) throw turbo.absent('not found');
+  const slug = hit.x.slug;
+  const eps = await akJson('/api/media/anime/' + encodeURIComponent(slug) + '/episodes');
+  const e = (Array.isArray(eps) ? eps : []).find(x => Number(x.number) === Number(ep)) || (Array.isArray(eps) ? eps[ep - 1] : null);
+  if (!e) throw turbo.absent('no episode ' + ep);
+  const sv = await akJson('/api/media/anime/' + encodeURIComponent(slug) + '/episodes/' + encodeURIComponent(e.number) + '/servers');
+  const servers = (sv.servers || []).filter(x => x && x.id && !x.embed).sort((a, b) => (b.default ? 1 : 0) - (a.default ? 1 : 0));
+  for (const srv of servers.slice(0, 2)) {
+    try {
+      const d = await akJson('/api/media/anime/' + encodeURIComponent(slug) + '/episodes/' + encodeURIComponent(e.number) + '/sources?provider=' + encodeURIComponent(srv.id));
+      const src = (d.sources || []).find(x => x && x.url);
+      if (!src) continue;
+      const stream = 'https://og.bakayaro.live/stream/' + src.url;
+      const subList = (d.subtitles || []).filter(x => x && x.file).slice(0, 3).map(x => ({ lang: 'en', label: x.label || 'English', url: 'https://og.bakayaro.live/stream/' + x.file }));
+      return { url: stream, headers: { Referer: AK + '/' }, subtitles: subList, mp4: false, quality: 'adaptive', matched: 'anikage ' + srv.id, forceProxy: true };
+    } catch (err) { if (turbo.isAbort(err)) throw err; }
+  }
+  throw new Error('no sources');
+}
+
+// 0h) Hstream (hstream.moe): search HTML -> episode page (e_id + CSRF) -> POST /player/api -> stream domain + stream_url -> x264.720p.mp4 + eng.vtt
+const HS = 'https://hstream.moe';
+async function viaHstream(titles, ep) {
+  const q = titles[0];
+  const r = await fetch(HS + '/search?q=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('hstream HTTP ' + r.status);
+  const html = await r.text();
+  const items = [], re = /href="(https:\/\/hstream\.moe\/hentai\/[^"]+)"[\s\S]{0,700}?alt="([^"]+)"/g;
+  let m; while ((m = re.exec(html))) items.push({ href: m[1], title: m[2] });
+  const base = t => t.replace(/\s*-\s*\d+\s*$/, '').trim();
+  const num = t => { const x = /(\d+)\s*$/.exec(t); return x ? +x[1] : 1; };
+  const seen = {}, uniq = [];
+  items.forEach(i => { if (!seen[i.href]) { seen[i.href] = 1; uniq.push(i); } });
+  const hit = bestMatch(uniq, titles, i => base(i.title), 60);
+  if (!hit) throw turbo.absent('not found');
+  const series = base(hit.title);
+  const pick = uniq.find(i => base(i.title) === series && num(i.title) === Number(ep)) || uniq.find(i => base(i.title) === series);
+  if (!pick) throw turbo.absent('no episode ' + ep);
+  const page = await fetch(pick.href, { headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(12000) });
+  if (!page.ok) throw new Error('hstream page HTTP ' + page.status);
+  const cookie = (page.headers.getSetCookie ? page.headers.getSetCookie().join('; ') : (page.headers.get('set-cookie') || ''));
+  const ph = await page.text();
+  const eid = (/id="e_id"[^>]*value="(\d+)"/.exec(ph) || [])[1];
+  const csrf = (/data-csrf="([^"]+)"/.exec(ph) || [])[1] || '';
+  if (!eid) throw new Error('no episode id');
+  const xs = (cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '';
+  const pr = await fetch(HS + '/player/api', {
+    method: 'POST', signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': UA, 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-XSRF-TOKEN': decodeURIComponent(xs), 'X-CSRF-TOKEN': csrf, Referer: pick.href, Origin: HS, Cookie: cookie },
+    body: JSON.stringify({ episode_id: eid })
+  });
+  if (!pr.ok) throw new Error('hstream player HTTP ' + pr.status);
+  const j = await pr.json();
+  const domain = (j.stream_domains || [])[0];
+  if (!domain || !j.stream_url) throw new Error('no stream domains');
+  const baseUrl = domain + '/' + j.stream_url;
+  return { url: baseUrl + '/x264.720p.mp4', headers: { Referer: HS + '/' }, subtitles: [{ lang: 'en', label: 'English', url: baseUrl + '/eng.vtt' }], mp4: true, quality: '720p', matched: 'hstream ' + (j.title || hit.title), forceProxy: true };
+}
+
+// 0i) HentaiHaven (hentaihaven.xxx): CMS WordPress search -> series page episodes -> episode page m3u8
+const HH = 'https://hentaihaven.xxx', HHC = 'https://cms.hentaihaven.xxx';
+async function viaHentaihaven(titles, ep) {
+  let hit = null;
+  for (const q of titles.slice(0, 3)) {
+    const r = await fetch(HHC + '/wp-json/wp/v2/wp-manga?search=' + encodeURIComponent(q) + '&per_page=10', { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) continue;
+    const list = await r.json();
+    hit = bestMatch(Array.isArray(list) ? list : [], titles, i => (i.title && i.title.rendered) || '', 60);
+    if (hit) break;
+  }
+  if (!hit) throw turbo.absent('not found');
+  const slug = hit.slug || String(hit.link || '').split('/').filter(Boolean).pop();
+  if (!slug) throw new Error('no slug');
+  const series = await fetch(HH + '/watch/' + encodeURIComponent(slug) + '/', { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+  if (!series.ok) throw new Error('hentaihaven HTTP ' + series.status);
+  const sh = await series.text();
+  const links = [...new Set(sh.match(new RegExp('/watch/' + slug.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '/episode-\\d+/?', 'g')) || [])].map(x => new URL(x, HH).href);
+  let epUrl = links.find(u => new RegExp('episode-' + ep + '/?$').test(u)) || links[ep - 1];
+  if (!epUrl) { epUrl = HH + '/watch/' + encodeURIComponent(slug) + '/episode-' + ep + '/'; }
+  const rEp = await fetch(epUrl, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12000) });
+  if (!rEp.ok) throw new Error('hentaihaven episode HTTP ' + rEp.status);
+  const eh = await rEp.text();
+  const cleanH = eh.replace(/\\\//g, '/').replace(/\\"/g, '"');
+  const m = /https?:\/\/[^\s"'<>\\]+?\.m3u8(?:\?[^\s"'<>\\]*)?/i.exec(cleanH);
+  const src = m ? m[0] : ((/<source[^>]+src="([^"]+)"/.exec(eh) || [])[1] || '');
+  if (!src) throw new Error('no stream on episode page');
+  return { url: src, headers: { Referer: epUrl }, subtitles: [], mp4: false, quality: 'adaptive', matched: 'hentaihaven ' + (hit.title && hit.title.rendered), forceProxy: true };
+}
+
 // 0e) AnimeYubi — plain JSON API (search by title -> episode -> videos[]). We use its ZokoAnime host:
 //     plain HLS up to 1080p, sub + dub, English VTT. Needs Referer/Origin zokoanime.video, so it goes through our relay.
 const AY = 'https://animeyubi.com/api/v4/hianime';
@@ -427,11 +532,14 @@ const SOURCES = {
   aniwaves:  (q, titles, ep) => viaAnivexa(q.id, ep, 'aniwaves', q.audio),
   animegg:   (q, titles, ep) => viaAnivexa(q.id, ep, 'animegg', q.audio),
   kaa:       (q, titles, ep) => viaAnivexa(q.id, ep, 'kaa', q.audio),
+  anikage:   (q, titles, ep) => viaAnikage(titles, ep, q.audio),
+  hstream:   (q, titles, ep) => viaHstream(titles, ep),
+  hentaihaven: (q, titles, ep) => viaHentaihaven(titles, ep),
 };
 const AUTO_ORDER = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
 const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves', 'animegg', 'kaa']);
-const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30 };           // starting estimates; the race learns the real numbers
-const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000 };
+const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20 };           // starting estimates; the race learns the real numbers
+const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000 };
 function pickOrder(orderStr, skip, hasId) {
   const want = String(orderStr || '').split(',').map(x => x.trim()).filter(k => SOURCES[k]);
   return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)));
@@ -730,7 +838,7 @@ async function handle(req, res) {
           let sid = anilistId;
           try { sid = await addons.imdbId(anilistId); } catch (e) { if (!scrapers.length) err = e; }
           if (!err) {
-            try { out = await lite.sources(Object.assign({}, q, { id: sid, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
+            try { out = await lite.sources(Object.assign({}, q, { id: sid, pick: q.pick || '', strict: q.strict ? 1 : 0, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
             catch (e) { err = e; }
           }
         }

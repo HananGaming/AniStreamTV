@@ -1,0 +1,15 @@
+{
+  "name": "Haho.moe",
+  "baseUrl": "https://haho.moe",
+  "searchUrl": "https://haho.moe/anime?q={query}",
+  "resultSelector": "li[class^=\"anime-\"]",
+  "titleSelector": "span.text-primary",
+  "resultLinkSelector": "a[href*=\"/anime/\"]",
+  "episodeSelector": "ul.episode-loop a[href*=\"/anime/\"]",
+  "mediaSelector": "iframe",
+  "followIframe": true,
+  "mediaRegex": "https://s[0-9]+\\.filegasm\\.com/[^\"'<> ]+",
+  "adult": true,
+  "note": "Hentai with English subtitles",
+  "id": "haho"
+}

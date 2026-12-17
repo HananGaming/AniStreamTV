@@ -95,7 +95,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     view: 'home', tab: 'home', focusEl: null, anime: null, ep: 1, hls: null, token: 0,
     hero: [], heroIdx: 0, heroTimer: null, hudTimer: null, lastSave: 0, returnFocus: null,
     genre: '', epRange: 0, searchTimer: null, trackUrls: [],
-    mode: 'anime', smode: 'anime', speed: 1, via: (function () { var v = store.get('ea_via', 'auto'); return /^(auto|addon|animex|anikoto|animeyubi|aniwaves)$/.test(v) ? v : 'auto'; })(), audioPref: store.get('ea_audio', 'sub'), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom|addon|thunderstream|2embed|superembed|vidsrcmov|bingeapi|vidzee|vidrock|111movies|cinemaos|nontongo|rive|vidsrcsu|embedsu|moviesapi|vidlink)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
+    mode: 'anime', smode: 'anime', speed: 1, via: (function () { var v = store.get('ea_via', 'auto'); return /^(auto|animex|anikoto|animeyubi|aniwaves|addon:\S+|site:\S+)$/.test(v) ? v : 'auto'; })(), audioPref: store.get('ea_audio', 'sub'), srcAudio: 'sub', cache: {}, skip: null, mvia: (function () { var v = store.get('ea_msrc', 'auto'); return /^(auto|vidcore|vidfast|videasy|cinesrc|archive|custom|addon|thunderstream|2embed|superembed|vidsrcmov|bingeapi|vidzee|vidrock|111movies|cinemaos|nontongo|rive|vidsrcsu|embedsu|moviesapi|vidlink)$/.test(v) ? v : 'auto'; })(), mq: store.get('ea_mq', 'auto')
   };
 
   // ======================= Persistence =======================
@@ -1102,8 +1102,17 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   // Source extensions: a JSON catalog (extensions.json) of sources that work, each switched on individually in Settings.
   // type "provider" runs the same server engine as the built-in AnimeX / AnimeYubi / AniKoto / AniWaves; site entries are JSON scrapers.
   var SITE_PRE = [
-    { id: 'animegg', name: 'AnimeGG', type: 'provider', provider: 'animegg', baseUrl: 'https://www.animegg.org', note: 'Anime source (HLS/MP4, English stream)', adult: false },
-    { id: 'kaa', name: 'KickAssAnime', type: 'provider', provider: 'kaa', baseUrl: 'https://www.kickassanime.moe', note: 'Anime source (HLS, English stream)', adult: false },
+    { id: 'animex', name: 'AnimeX', type: 'provider', provider: 'animex', baseUrl: 'https://animex.one', note: 'Anime source (same engine as built-in AnimeX)', adult: false },
+    { id: 'animeyubi', name: 'AnimeYubi', type: 'provider', provider: 'animeyubi', baseUrl: 'https://animeyubi.com', note: 'Anime source (same engine as built-in AnimeYubi)', adult: false },
+    { id: 'anikoto', name: 'AniKoto', type: 'provider', provider: 'anikoto', baseUrl: 'https://anikoto.cz', note: 'Anime source (HLS, English)', adult: false },
+    { id: 'aniwaves', name: 'AniWaves', type: 'provider', provider: 'aniwaves', baseUrl: 'https://aniwaves.ru', note: 'Anime source (HLS, English)', adult: false },
+    { id: 'animegg', name: 'AnimeGG', type: 'provider', provider: 'animegg', baseUrl: 'https://www.animegg.org', note: 'Anime source (MP4, English)', adult: false },
+    { id: 'kaa', name: 'KickAssAnime', type: 'provider', provider: 'kaa', baseUrl: 'https://www.kickassanime.moe', note: 'Anime source (HLS, English)', adult: false },
+    { id: 'anikage', name: 'Anikage', type: 'provider', provider: 'anikage', baseUrl: 'https://anikage.cc', note: 'Anime source (HLS, English soft-subs)', adult: false },
+    { id: 'hstream', name: 'Hstream', type: 'provider', provider: 'hstream', baseUrl: 'https://hstream.moe', note: 'Hentai, 18+ (MP4 720p + English VTT)', adult: true },
+    { id: 'hentaihaven', name: 'HentaiHaven', type: 'provider', provider: 'hentaihaven', baseUrl: 'https://hentaihaven.xxx', note: 'Hentai, 18+ (HLS, English)', adult: true },
+    { id: 'haho', name: 'Haho.moe', baseUrl: 'https://haho.moe', searchUrl: 'https://haho.moe/anime?q={query}', resultSelector: 'li[class^="anime-"]', titleSelector: 'span.text-primary', resultLinkSelector: 'a[href*="/anime/"]', episodeSelector: 'ul.episode-loop a[href*="/anime/"]', mediaSelector: 'iframe', followIframe: true, mediaRegex: 'https://s[0-9]+\\.filegasm\\.com/[^"\'<> ]+', adult: true, note: 'Hentai with English subtitles' },
+    { id: 'hentaimama', name: 'Hentaimama', baseUrl: 'https://hentaimama.io', searchUrl: 'https://hentaimama.io/?s={query}', resultSelector: 'article.series-card', titleSelector: 'h3.sc-title', resultLinkSelector: 'h3.sc-title a', episodeSelector: 'a[href*="/episodes/"]', mediaSelector: '.player', followIframe: true, adult: true, player: { url: 'https://hentaimama.io/wp-admin/admin-ajax.php', method: 'POST', body: 'action=get_player_contents&a={postId}&i={server}', servers: [3, 1, 2], postIdSelector: '[data-post]', jsonArray: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }, note: 'Hentai with English subtitles' },
     { id: 'hentaisea', name: 'Hentaisea', baseUrl: 'https://hentaisea.com', searchUrl: 'https://hentaisea.com/search?q={query}', resultSelector: 'article.card', titleSelector: 'h3.card__title', resultLinkSelector: 'h3.card__title a', mediaSelector: '.player', followIframe: false, adult: true, note: 'Hentai with English subtitles' }
   ];
   var SITE_CATALOG = null;
@@ -1131,9 +1140,18 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function hasExtra() { return hasSources() || !!cineproUrl(); }
   var DEBRIDS = [['rd', 'Real-Debrid'], ['ad', 'AllDebrid'], ['pm', 'Premiumize'], ['tb', 'TorBox']];
   function debridName(p) { for (var i = 0; i < DEBRIDS.length; i++) if (DEBRIDS[i][0] === p) return DEBRIDS[i][1]; return p; }
-  function addonSrcLabel() {                                                      // names the active add-ons, site extensions and debrid in the Source row
-    var l = addonList().concat(siteList()), d = debridCfg(), n = l.slice(0, 2).map(function (x) { return x.name; }).join(' + ') + (l.length > 2 ? ' +' + (l.length - 2) : '');
-    return 'Your sources' + (n ? ' (' + n + ')' : '') + (d ? ' + ' + debridName(d.p) : '');
+  function animeSources() {                                                       // every source Play can pick, one entry each (add-ons and site extensions are never merged)
+    var out = [{ key: 'auto', name: 'Auto (best first)' }, { key: 'animex', name: 'AnimeX' }, { key: 'anikoto', name: 'AniKoto' }, { key: 'animeyubi', name: 'AnimeYubi' }, { key: 'aniwaves', name: 'AniWaves' }];
+    addonList().forEach(function (a) { out.push({ key: 'addon:' + a.url, name: a.name, addon: a }); });
+    siteList().forEach(function (s) { out.push({ key: 'site:' + siteKey(s), name: s.name, site: s }); });
+    return out;
+  }
+  function pickedSource() {                                                       // the one add-on/site chosen in the Source row, or null for Auto / built-ins
+    var v = String(state.via || 'auto');
+    if (v.indexOf('addon:') !== 0 && v.indexOf('site:') !== 0) return null;
+    var o = animeSources().filter(function (x) { return x.key === v; })[0];
+    if (!o) { state.via = 'auto'; store.set('ea_via', 'auto'); }
+    return o || null;
   }
   function customSrc() { var c = store.get('ea_custom_src', null); return c && /^https?:\/\//i.test(c.url || '') ? c : null; }
   function customUrl(d, a, ep) {                                                 // {imdb} {tmdb} {s} {e}: the address template of a player the user chose
@@ -1178,8 +1196,14 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     toast('That source did not play (' + why + '): trying the next one'); play(a, state.ep, at, true); return true;
   }
   // ---- Your add-ons as an anime source: Torrentio and the others only read IMDb ids, so the server maps the AniList id first ----
-  function addonReq(a, ep, only) {
-    return api(ext({ action: 'addon_sources', id: a.id, addons: addonsParam(), names: addonNamesParam(), sites: sitesParam(), title: a.title, alt: a.titleRomaji || '', syn: (a.synonyms || []).join('|'), only: only || '', p2p: p2pOn() ? 1 : 0 }, { type: 'series', s: tvS(ep), e: tvE(ep) }), { headers: debridHdr() });
+  function addonReq(a, ep, only, pick) {
+    var one = pick && pick.addon, oneSite = pick && pick.site;
+    return api(ext({ action: 'addon_sources', id: a.id,
+      addons: one ? JSON.stringify([one.url]) : pick ? '' : addonsParam(),
+      names: one ? JSON.stringify([one.name]) : pick ? '' : addonNamesParam(),
+      sites: oneSite ? JSON.stringify([oneSite]) : pick ? '' : sitesParam(),
+      pick: one ? one.url : '', strict: one ? 1 : '',
+      title: a.title, alt: a.titleRomaji || '', syn: (a.synonyms || []).join('|'), only: only || '', p2p: p2pOn() ? 1 : 0 }, { type: 'series', s: tvS(ep), e: tvE(ep) }), { headers: debridHdr() });
   }
   function addonPlay(d, startAt, tk) {                                          // what lib/lite.js answers: one link, or torrents for the P2P engine
     state.liteList = d.list || []; state.liteChosen = d.chosen || null; paintLiteInfo(d);
@@ -1557,9 +1581,10 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (ED_LITE && !lp) { pmsg('None of your add-ons gives streams yet.   Settings → Extra sources → Add-ons: add one such as Torrentio or MediaFusion, or sign in to Stremio from your phone.   Back: leave', false); return; }
     if (lp && lp.url) toast('Source: ' + lp.name);
     var lonly = state.liteOnly || ''; state.liteOnly = '';
-    if (!ED_LITE && !movie && state.via === 'addon' && !hasSources()) { pmsg('No Stremio / Nuvio add-ons or site extensions yet. Add one in Settings → Extra sources, or choose another source (Up).   Back: leave', false); return; }
-    var addP = !ED_LITE && !movie && hasSources() ? addonReq(a, ep, lonly) : null;     // your add-ons and sites, asked while the built-in sources are tried, or while playing an add-on source
-    if (addP && (lonly || state.via === 'addon')) { pmsg(lonly ? 'Opening your source…' : 'Opening ' + addonSrcLabel() + '…', true); return addP.then(function (d) { if (tk === state.token) addonPlay(d, startAt, tk); }).catch(function (e) { if (tk === state.token) addonFail(e, startAt); }); }   // the source picked on the Sources sheet, or the add-on source
+    var pick = !movie ? pickedSource() : null;
+    if (!ED_LITE && !movie && pick && !hasSources()) { pmsg('That source is off. Turn it on in Settings → Extra sources, or choose another source (Up).   Back: leave', false); return; }
+    var addP = !ED_LITE && !movie && (pick || hasSources()) ? addonReq(a, ep, lonly, pick) : null;     // the chosen source alone, or every add-on/site while the built-in sources are tried
+    if (addP && (lonly || pick)) { pmsg(lonly ? 'Opening your source…' : 'Opening ' + pick.name + '…', true); return addP.then(function (d) { if (tk === state.token) addonPlay(d, startAt, tk); }).catch(function (e) { if (tk === state.token) addonFail(e, startAt); }); }   // the source picked on the Sources sheet, or one source from the Source row
     if (addP) addP.then(function (d) { if (tk === state.token && d && (d.list || []).length) state.liteList = d.list; }).catch(function () {});
     var th = movie && !ED_LITE && state.mvia === 'thunderstream', thKey = a.id + ':' + (isTv(a) ? tvS(ep) + 'x' + tvE(ep) : '');   // ThunderStream: you choose which torrent
     if (th && state.thKey !== thKey) { state.thKey = thKey; state.thPick = ''; }
@@ -2081,8 +2106,8 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function startSubLoop() { cancelAnimationFrame(state.subRaf); state.subRaf = requestAnimationFrame(renderSubs); }
 
   // Anime sources in Auto order (AnimeX is the default; the rest are fallbacks, also pickable here). 'addon' asks every Stremio / Nuvio add-on and uses the viewer's debrid account.
-  var SOURCES = ['auto', 'addon', 'animex', 'anikoto', 'animeyubi', 'aniwaves'];
-  var SRC_NAMES = { auto: 'Auto (AnimeX first)', addon: 'Your sources', animex: 'AnimeX', anikoto: 'AniKoto', animeyubi: 'AnimeYubi', aniwaves: 'AniWaves' };
+  var SOURCES = ['auto', 'animex', 'anikoto', 'animeyubi', 'aniwaves'];
+  var SRC_NAMES = { auto: 'Auto (AnimeX first)', animex: 'AnimeX', anikoto: 'AniKoto', animeyubi: 'AnimeYubi', aniwaves: 'AniWaves' };
   // subtitle languages available now (English, Japanese, Malayalam, Hindi, Tamil, Telugu first), plus Off
   function subLangs() {
     var seen = {}, langs = [];
@@ -2153,7 +2178,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     ['ea_autoskip', 'Skip intro, recap and outro automatically', false, [[false, 'Off'], [true, 'On']]],
     ['ea_audio', 'Default audio (anime)', 'sub', [['sub', 'Japanese (sub)'], ['dub', 'English (dub)']], function (v) { state.audioPref = v; }],
     ['ea_q', 'Default quality (anime)', 'auto', QOPTS],
-    ['ea_via', 'Anime source', 'auto', [['auto', 'Auto (best first)'], ['addon', 'Stremio / Nuvio / sites & debrid'], ['animex', 'AnimeX'], ['anikoto', 'AniKoto'], ['animeyubi', 'AnimeYubi'], ['aniwaves', 'AniWaves']], function (v) { state.via = v; }],
+    ['ea_via', 'Anime source', 'auto', [['auto', 'Auto (best first)'], ['animex', 'AnimeX'], ['anikoto', 'AniKoto'], ['animeyubi', 'AnimeYubi'], ['aniwaves', 'AniWaves']], function (v) { state.via = v; }],
     ['ea_adult_src', '18+ site extensions', false, [[false, 'Off'], [true, 'On']], function () { paintExtras(); }],
         ['ea_hero', 'Rotate the home banner', true, [[true, 'On'], [false, 'Off']]],
     ['ea_adwarn', 'Show an “Ads” tag on sources with popups', true, [[true, 'Show'], [false, 'Hide']]]  ];
@@ -2187,7 +2212,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     var cbx = $('setCustomize'); if (cbx) { cbx.innerHTML = ''; CUSTOMSET.forEach(function (row, i) { if (ED_LITE && (row[0] === 'ea_c_anime' || row[0] === 'ea_ads')) return; var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = 'c' + i; cbx.appendChild(b); }); }
     var box = $('setApp'); if (!box) return; box.innerHTML = '';
     var LHIDE = { ea_tlang: 1, ea_airbadge: 1, ea_alerts: 1, ea_audio: 1, ea_q: 1, ea_adwarn: 1, ea_noads: 1, ea_autoskip: 1 };
-    APPSET.forEach(function (row, i) { if (ED_LITE && LHIDE[row[0]]) return; var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = i; box.appendChild(b); });
+    APPSET.forEach(function (row, i) { if (ED_LITE && LHIDE[row[0]]) return; if (row[0] === 'ea_via') row[3] = animeSources().map(function (o) { return [o.key, o.name]; }); var b = el('button', 'setr focusable', '<span>' + esc(row[1]) + '</span><b>' + esc(setLabel(row)) + '</b>'); b.__set = i; box.appendChild(b); });
     var c = null;   // anime-only: no custom movie player setting
     if ((UI_CINE || ED_LITE) && cineQ && $('setRail')) cineSearch();
     $('setCustomHelp').textContent = '';
@@ -2207,7 +2232,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     ea_autonext: 'When an episode ends, the next one starts by itself after a short countdown.',
     ea_autoskip: 'Jumps over openings and endings when the player knows where they are.',
     ea_hero: 'The big banner at the top changes title every few seconds. Off keeps it still and saves power.',
-    ea_via: 'Which source Play uses. Stremio / Nuvio / sites & debrid asks enabled add-ons and JSON site extensions, and uses your debrid account for torrents.',
+    ea_via: 'Which source Play uses. Your add-ons and JSON site extensions are listed one by one in the player Source row, with a debrid account for torrents.',
     ea_adult_src: 'Shows site extensions marked 18+ (for example Hentaisea). Off by default.',
   };
   var cineGroup = 0, cineQ = '';
@@ -2499,13 +2524,14 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function menuRows0() {
     var opts = qualityOptions(), qi = curQualityIndex(opts);
     var movie = isVid(state.anime);
-    var vias = movie ? srcOpts().map(function (o) { return o[0]; }) : SOURCES, cur = movie ? (state.mvia || 'auto') : (state.via || 'auto'), vi = Math.max(0, vias.indexOf(cur));
-    var names = movie ? (function () { var n = {}; srcOpts().forEach(function (o) { n[o[0]] = o[1]; }); return n; })() : SRC_NAMES;
+    var aopts = movie ? srcOpts().map(function (o) { return { key: o[0], name: o[1] }; }) : animeSources();
+    var vias = aopts.map(function (o) { return o.key; }), cur = movie ? (state.mvia || 'auto') : (state.via || 'auto'), vi = Math.max(0, vias.indexOf(cur));
+    var names = {}; aopts.forEach(function (o) { names[o.key] = o.name; });
     function srcLabel(k) {                                          // SourceIQ status: Recommended / Reliable / Untested / Temporarily unavailable
       if (movie) { var real = SERVERS.filter(function (o) { return o[0] === k; })[0]; return (names[k] || k) + (real ? '  (' + real[2].split(' ')[0] + ')' : ''); }
       if (k === 'auto') return 'Auto · ' + (SRC_NAMES[iq.order(SRC_KEYS)[0]] || 'AnimeX') + ' first';
-      if (k === 'addon') return addonSrcLabel();
-      var st = iq.status(k, SRC_KEYS); return (SRC_NAMES[k] || k) + (st && st.short ? ' · ' + st.short : '');
+      if (k.indexOf('addon:') === 0 || k.indexOf('site:') === 0) return names[k] || k;
+      var st = iq.status(k, SRC_KEYS); return (names[k] || k) + (st && st.short ? ' · ' + st.short : '');
     }
     var litePre = ED_LITE || state.thMode || (state.liteList || []).length ? [{ key: 'sources', label: 'Sources', value: (state.liteList || []).length ? (state.liteList.length + ' found') : 'none yet', change: function () { openSources(); } }] : [];
     var srcRow = { key: 'source', label: movie ? 'Server' : 'Source', value: srcLabel(vias[vi]),
@@ -2663,7 +2689,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     state.pre = null;
   }
   function prefetchNext() {
-    var a = state.anime; if (!a || isVid(a) || state.via === 'addon' || (a.episodes && state.ep >= a.episodes)) return;
+    var a = state.anime; if (!a || isVid(a) || state.via !== 'auto' || (a.episodes && state.ep >= a.episodes)) return;
     var key = a.id + ':' + (state.ep + 1) + ':' + state.audioPref + ':' + (state.via || 'auto');
     if (state.pre && state.pre.key === key) return;
     var ctl = window.AbortController ? new AbortController() : null;

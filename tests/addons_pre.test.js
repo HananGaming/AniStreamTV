@@ -16,19 +16,19 @@ test('Anime playback can use the add-ons: AniList id -> IMDb id, then lib/lite.j
   const a = read('api/index.js'), add = read('lib/addons.js'), m = read('public/main.js');
   assert.ok(a.includes("case 'addon_sources'") && a.includes('addons.imdbId('));
   assert.ok(add.includes('arm.haglund.dev/api/v2/ids?source=anilist&id=') && add.includes('async function imdbId'));
-  assert.ok(/function addonReq\(a, ep, only\)/.test(m) && m.includes("action: 'addon_sources'"));
+  assert.ok(/function addonReq\(a, ep, only, pick\)/.test(m) && m.includes("action: 'addon_sources'"));
   assert.ok(/function addonPlay\(d, startAt, tk\)/.test(m) && m.includes('state.addonTried = true'));
 });
 
 test('Any Stremio / Nuvio add-on (with debrid) is pickable as the anime source in Settings and in the player', () => {
   const m = read('public/main.js');
-  assert.match(m, /var SOURCES = \['auto', 'addon'/);
-  assert.match(m, /var SRC_NAMES = \{ auto: [^\n]*addon:/);
-  assert.match(m, /\['ea_via', 'Anime source', 'auto'[^\n]*\['addon',/);
-  assert.match(m, /function addonSrcLabel\(\)[\s\S]*?debridName/);
-  assert.ok(m.includes("state.via === 'addon'") && m.includes("if (addP && (lonly || state.via === 'addon'))"), 'Source row plays from every add-on and debrid');
+  assert.match(m, /function animeSources\(\)/, 'each add-on and site is its own source entry');
+  assert.match(m, /key: 'addon:' \+ a\.url/);
+  assert.match(m, /key: 'site:' \+ siteKey\(s\)/);
+  assert.match(m, /function pickedSource\(\)/);
+  assert.ok(m.includes("if (addP && (lonly || pick))"), 'Source row plays the one picked source');
   assert.ok(m.includes('if (litePre.length) rows.push(litePre[0]);'), 'anime Source page has the Sources list');
-  assert.ok(m.includes('/^(auto|addon|animex|anikoto|animeyubi|aniwaves)$/'), 'saved add-on source is accepted');
+  assert.ok(m.includes('/^(auto|animex|anikoto|animeyubi|aniwaves|addon:\\S+|site:\\S+)$/'), 'saved add-on/site source is accepted');
 });
 
 test('Stremio account sign-in runs in the phone browser and reaches the TV through the pairing box (no KV writes)', () => {

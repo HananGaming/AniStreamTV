@@ -1,0 +1,23 @@
+{
+  "id": "hentaimama",
+  "name": "Hentaimama",
+  "baseUrl": "https://hentaimama.io",
+  "searchUrl": "https://hentaimama.io/?s={query}",
+  "resultSelector": "article.series-card",
+  "titleSelector": "h3.sc-title",
+  "resultLinkSelector": "h3.sc-title a",
+  "episodeSelector": "a[href*=\"/episodes/\"]",
+  "mediaSelector": ".player",
+  "followIframe": true,
+  "adult": true,
+  "player": {
+    "url": "https://hentaimama.io/wp-admin/admin-ajax.php",
+    "method": "POST",
+    "body": "action=get_player_contents&a={postId}&i={server}",
+    "servers": [3, 1, 2],
+    "postIdSelector": "[data-post]",
+    "jsonArray": true,
+    "headers": { "X-Requested-With": "XMLHttpRequest" }
+  },
+  "note": "Hentai with English subtitles"
+}
