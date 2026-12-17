@@ -1,9 +1,9 @@
-# AniStreamTV — v1.20.5
+# AniStreamTV — v1.20.6
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
 Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
 
-## What is new in v1.20.5
+## What is new in v1.20.6
 - **Anikage** provider (English anime, HLS + English soft-subs), **Hstream** provider (18+, MP4 720p + English VTT), **HentaiHaven** provider (18+, HLS).
 - **Haho.moe** JSON site extension (18+, follows the embed to a direct MP4).
 - **One JSON for many anime providers**: `public/extensions/anime.json` (AnimeX, AnimeYubi, AniKoto, AniWaves, AnimeGG, KickAssAnime, Anikage, Hstream, HentaiHaven); 18+ site entries in their own files (`hentaisea.json`, `hentaimama.json`, `haho.json`).
