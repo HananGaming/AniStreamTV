@@ -1101,10 +1101,13 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function cineproUrl() { var u = store.get('ea_cinepro', ''); return typeof u === 'string' && /^https?:\/\/\S+$/i.test(u) ? u : ''; }
   // Site extensions: JSON configs (searchUrl + CSS selectors), not executable plugins. Preinstalled 18+ sites are off until the 18+ setting is on.
   var SITE_PRE = [{
-    name: 'Hentaimama', baseUrl: 'https://hentaimama.io', searchUrl: 'https://hentaimama.io/?s={query}',
-    resultSelector: 'article.series-card', titleSelector: '.sc-title a', episodeUrl: 'https://hentaimama.io/episodes/{slug}-episode-{ep}/',
-    mediaSelector: 'iframe', adult: true,
-    player: { url: 'https://hentaimama.io/wp-admin/admin-ajax.php', method: 'POST', body: 'action=get_player_contents&a={postId}&i={server}', servers: [3, 5, 4, 1, 2], postIdRegex: 'data-post-id="(\\d+)"', jsonArray: true }
+    name: 'EsHentai', baseUrl: 'https://eshentai.tv', searchUrl: 'https://eshentai.tv/?s={query}',
+    resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover',
+    episodeUrl: 'https://eshentai.tv/ver/{slug}/episodio-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true
+  }, {
+    name: 'Hentaila', baseUrl: 'https://hentaila.tv', searchUrl: 'https://hentaila.tv/?s={query}',
+    resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover',
+    episodeUrl: 'https://hentaila.tv/ver/{slug}/episode-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true
   }];
   function userSites() { var l = store.get('ea_sites', null); return Array.isArray(l) ? l.filter(function (x) { return x && x.name && x.baseUrl; }) : []; }
   function adultSitesOn() { return store.get('ea_adult_src', false) === true; }
@@ -2191,7 +2194,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     ea_autoskip: 'Jumps over openings and endings when the player knows where they are.',
     ea_hero: 'The big banner at the top changes title every few seconds. Off keeps it still and saves power.',
     ea_via: 'Which source Play uses. Stremio / Nuvio / sites & debrid asks enabled add-ons and JSON site extensions, and uses your debrid account for torrents.',
-    ea_adult_src: 'Shows site extensions marked 18+ (for example Hentaimama). Off by default.',
+    ea_adult_src: 'Shows site extensions marked 18+ (for example EsHentai and Hentaila). Off by default.',
   };
   var cineGroup = 0, cineQ = '';
   function cineSearch() {                                                         // Cinematic settings search: while something is typed, every matching option from every category is listed

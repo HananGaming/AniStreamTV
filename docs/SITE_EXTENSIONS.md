@@ -8,7 +8,7 @@ Settings → Extra sources → **Site extensions (JSON)**.
 
 Paste a config, a JSON list of configs, or an `https://` link to one. You can also clear your extensions there.
 
-The 18+ preinstalled extension (Hentaimama) is off until **Settings → Interface & playback → 18+ site extensions** is on.
+The 18+ preinstalled extensions (EsHentai, Hentaila) are off until **Settings → Interface & playback → 18+ site extensions** is on.
 
 ## Config fields
 

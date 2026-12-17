@@ -69,7 +69,7 @@ test('site playback: search result, title match, episode URL, media selector and
 test('UI: site extensions are added in Settings, gated 18+, and used by the player source', () => {
   const m = read('public/main.js'), c = read('public/styles.css');
   assert.ok(m.includes("store.get('ea_adult_src', false)") && /\[\'ea_adult_src\', '18\+ site extensions'/.test(m));
-  assert.ok(/name: 'Hentaimama'/.test(m) && /adult: true/.test(m), 'one 18+ site preset exists');
+  assert.ok(/name: 'EsHentai'/.test(m) && /name: 'Hentaila'/.test(m) && !/Hentaimama\.io/.test(m), '18+ prests are sites the server can fetch (Cloudflare-hosted sites answer 403)');
   assert.ok(m.includes("case 'site_import'") || read('api/index.js').includes("case 'site_import'"));
   assert.ok(m.includes("action: 'addon_sources'") && m.includes('sites: sitesParam()'));
   assert.ok(m.includes("siteList().length") && m.includes("'Site extensions (JSON)'"));
