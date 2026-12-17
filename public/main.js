@@ -1099,19 +1099,34 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function debridCfg() { var d = store.get('ea_debrid', null); return d && /^(rd|ad|pm|tb)$/.test(d.p) && typeof d.k === 'string' && d.k.length >= 8 ? d : null; }
   function debridHdr() { var d = debridCfg(); return d ? { 'x-debrid': d.p + ':' + d.k } : undefined; }        // sent with the request, never stored by the server
   function cineproUrl() { var u = store.get('ea_cinepro', ''); return typeof u === 'string' && /^https?:\/\/\S+$/i.test(u) ? u : ''; }
-  // Site extensions: JSON configs (searchUrl + CSS selectors), not executable plugins. Preinstalled 18+ sites are off until the 18+ setting is on.
-  var SITE_PRE = [{
-    name: 'EsHentai', baseUrl: 'https://eshentai.tv', searchUrl: 'https://eshentai.tv/?s={query}',
-    resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover',
-    episodeUrl: 'https://eshentai.tv/ver/{slug}/episodio-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true
-  }, {
-    name: 'Hentaila', baseUrl: 'https://hentaila.tv', searchUrl: 'https://hentaila.tv/?s={query}',
-    resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover',
-    episodeUrl: 'https://hentaila.tv/ver/{slug}/episode-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true
-  }];
+  // Source extensions: a JSON catalog (extensions.json) of sources that work, each switched on individually in Settings.
+  // type "provider" runs the same server engine as the built-in AnimeX / AnimeYubi / AniKoto / AniWaves; site entries are JSON scrapers.
+  var SITE_PRE = [
+    { id: 'animex', name: 'AnimeX', type: 'provider', provider: 'animex', baseUrl: 'https://animex.one', note: 'Anime source, same engine as the built-in AnimeX', adult: false },
+    { id: 'animeyubi', name: 'AnimeYubi', type: 'provider', provider: 'animeyubi', baseUrl: 'https://animeyubi.com', note: 'Anime source, same engine as the built-in AnimeYubi', adult: false },
+    { id: 'eshentai', name: 'EsHentai', baseUrl: 'https://eshentai.tv', searchUrl: 'https://eshentai.tv/?s={query}', resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover', episodeUrl: 'https://eshentai.tv/ver/{slug}/episodio-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true, note: 'Hentai site with Spanish subtitles' },
+    { id: 'hentaila', name: 'Hentaila', baseUrl: 'https://hentaila.tv', searchUrl: 'https://hentaila.tv/?s={query}', resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover', episodeUrl: 'https://hentaila.tv/ver/{slug}/episode-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true, note: 'Hentai site with Spanish subtitles' }
+  ];
+  var SITE_CATALOG = null;
+  function siteCat() { return SITE_CATALOG && SITE_CATALOG.length ? SITE_CATALOG : SITE_PRE; }
+  function loadSiteCatalog() {
+    if (!window.fetch) return;
+    fetch(apiBase() + '/extensions.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (l) {
+      if (Array.isArray(l) && l.length) { SITE_CATALOG = l; if (state.xk === 'sites') paintSiteList(); paintExtras(); }
+    }).catch(function () {});
+  }
   function userSites() { var l = store.get('ea_sites', null); return Array.isArray(l) ? l.filter(function (x) { return x && x.name && x.baseUrl; }) : []; }
   function adultSitesOn() { return store.get('ea_adult_src', false) === true; }
-  function siteList() { var out = [], seen = {}; SITE_PRE.concat(userSites()).forEach(function (x) { if (x.adult && !adultSitesOn()) return; var k = x.name + '|' + x.baseUrl; if (!seen[k]) { seen[k] = 1; out.push(x); } }); return out.slice(0, 12); }
+  function siteOn(id) { var m = store.get('ea_site_on', null); return !!(m && m[id] === true); }
+  function setSiteOn(id, on) { var m = store.get('ea_site_on', null) || {}; if (on) m[id] = true; else delete m[id]; store.set('ea_site_on', m); }
+  function siteKey(x) { return x.id || String(x.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+  function siteList() {
+    var out = [], seen = {};
+    function add(x) { if (x.adult && !adultSitesOn()) return; var k = x.name + '|' + x.baseUrl; if (!seen[k]) { seen[k] = 1; out.push(x); } }
+    siteCat().forEach(function (x) { if (siteOn(siteKey(x))) add(x); });
+    userSites().forEach(function (x) { if (x.st !== false) add(x); });
+    return out.slice(0, 12);
+  }
   function sitesParam() { var l = siteList(); return l.length ? JSON.stringify(l) : ''; }
   function hasSources() { return addonList().length > 0 || siteList().length > 0; }
   function hasExtra() { return hasSources() || !!cineproUrl(); }
@@ -2349,8 +2364,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
         '<input id="xUrl" class="focusable" type="text" placeholder="https://your-addon.example/manifest.json" autocomplete="off" spellcheck="false">' +
         '<div class="setrow"><button id="xSave" class="btn primary focusable">Add</button><button id="xPhone" class="btn focusable">Send from phone</button><button id="xClose" class="btn focusable">Close</button></div>';
     } else if (kind === 'sites') {
-      h = '<p class="hint">Site extensions are JSON configs for sites that are not Stremio / Nuvio add-ons: <b>name</b>, <b>baseUrl</b>, <b>searchUrl</b> (with {query}), <b>resultSelector</b>, <b>titleSelector</b>, <b>mediaSelector</b>, and optional resultLinkSelector, episodeUrl, player, adult. Paste one config, a list, or an https:// link to the JSON. No code is downloaded or run. CloudStream .cs3 plugins cannot run in this app.</p>' +
-        '<textarea id="xUrl" class="focusable" rows="6" placeholder="Paste extension JSON or https://…/extension.json" autocomplete="off" spellcheck="false"></textarea>' +
+      h = '<p class="hint">Switch on the sources you want. Each one is a JSON extension from <b>extensions.json</b> (source servers and site scrapers that actually work). Nothing is on by default. 18+ sites need the 18+ setting on. Paste your own JSON below or an https:// link to add more; no code is downloaded or run. CloudStream .cs3 plugins cannot run in this app.</p>' +
+        '<div id="xList"></div>' +
+        '<textarea id="xUrl" class="focusable" rows="5" placeholder="Paste extension JSON or https://…/extension.json" autocomplete="off" spellcheck="false"></textarea>' +
         '<div class="setrow"><button id="xSave" class="btn primary focusable">Add extension</button><button id="xRemove" class="btn focusable">Clear my extensions</button><button id="xClose" class="btn focusable">Close</button></div>';
     } else if (kind === 'p2psrv') {
       h = '<p class="hint">P2P titles (torrents from your add-ons) play through a streaming server you run yourself: the free Stremio service on a computer in your home (it listens on port 11470). Enter its address, for example http://192.168.1.20:11470. A debrid service works too and needs no server.</p>' +
@@ -2363,10 +2379,18 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     }
     box.innerHTML = h + '<div id="xInfo" class="hint"></div><div id="xQr"></div>'; box.className = '';
     if (kind === 'debrid') { paintProv(); $('xKey').value = ''; setFocus($('xKey')); }
-    else if (kind === 'sites') { $('xUrl').value = ''; setFocus($('xUrl')); }
+    else if (kind === 'sites') { loadSiteCatalog(); paintSiteList(); $('xUrl').value = ''; setFocus($('xList').firstChild || $('xUrl')); }
     else { if (kind === 'addons') paintAddonList(); else $('xUrl').value = kind === 'p2psrv' ? store.get('ea_p2psrv', '') : cineproUrl(); setFocus($('xUrl')); }
   }
   function paintProv() { $('xProv').textContent = 'Service: ' + debridName(state.xProv); }
+  function paintSiteList() {
+    var box = $('xList'); if (!box) return; box.innerHTML = '';
+    siteCat().forEach(function (x) {
+      var s = siteOn(siteKey(x)), lock = x.adult && !adultSitesOn();
+      var b = el('button', 'setr focusable', '<span>' + esc(x.name) + (x.adult ? ' <small>18+</small>' : '') + (x.note ? ' <small>· ' + esc(x.note) + '</small>' : '') + '</span><b>' + (s ? (lock ? 'On · 18+ off' : 'On') : 'Off') + '</b>'); b.__site = siteKey(x); box.appendChild(b);
+    });
+    userSites().forEach(function (x, i) { var b = el('button', 'setr focusable', '<span>' + esc(x.name) + ' <small>yours</small></span><b>Remove</b>'); b.__xsite = i; box.appendChild(b); });
+  }
   function paintAddonList() {
     var l = userAddons(), box = $('xList'); box.innerHTML = '';
     var gone = 0; PRE.forEach(function (p) { var s = preState(p.id); if (s === 'gone') { gone++; return; } var b = el('button', 'setr focusable', '<span>' + esc(p.name) + ' <small>preinstalled' + (p.note ? ' · ' + esc(p.note) : '') + '</small></span><b>' + (s === 'on' ? 'On' : 'Off') + '</b>'); b.__pre = p.id; box.appendChild(b); });
@@ -3031,6 +3055,8 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     if (e.__x === 'p2p') { store.set('ea_p2p', !p2pOn()); paintExtras(); var pb2 = $('setExtra').querySelectorAll('.setr'); for (var q2 = 0; q2 < pb2.length; q2++) if (pb2[q2].__x === 'p2p') setFocus(pb2[q2], true); toast('P2P streams ' + (p2pOn() ? 'on' : 'off')); return; }
     if (e.__x) { openExtra(e.__x); return; }
     if (e.__pre !== undefined) { setPre(e.__pre, preState(e.__pre) === 'on' ? 'off' : 'on'); paintAddonList(); paintExtras(); var pb = $('xList').children[PRE.map(function (p) { return p.id; }).filter(function (id) { return preState(id) !== 'gone'; }).indexOf(e.__pre)]; if (pb) setFocus(pb, true); return; }
+    if (e.__site !== undefined) { var on = !siteOn(e.__site); setSiteOn(e.__site, on); paintSiteList(); paintExtras(); var sb = $('xList').querySelectorAll('.setr'); for (var sbi = 0; sbi < sb.length; sbi++) if (sb[sbi].__site === e.__site) setFocus(sb[sbi], true); var sx = siteCat().filter(function (x) { return siteKey(x) === e.__site; })[0]; if (on && sx && sx.adult && !adultSitesOn()) xmsg(sx.name + ' needs Settings → Interface & playback → 18+ site extensions turned on'); return; }
+    if (e.__xsite !== undefined) { var us = userSites(); us.splice(e.__xsite, 1); store.set('ea_sites', us); paintSiteList(); paintExtras(); setFocus($('xUrl')); return; }
     if (e.id === 'xRestore') { PRE.forEach(function (p) { setPre(p.id, 'on'); }); paintAddonList(); paintExtras(); xmsg('Preinstalled add-ons restored'); return; }
     if (e.__xdel !== undefined) { var al = userAddons(); al.splice(e.__xdel, 1); store.set('ea_addons', al); paintAddonList(); paintExtras(); if (!hasExtra() && state.mvia === 'addon') { state.mvia = 'auto'; store.set('ea_msrc', 'auto'); } setFocus($('xUrl')); return; }
     if (e.id === 'xProv') { var pi = 0; DEBRIDS.forEach(function (d, i) { if (d[0] === state.xProv) pi = i; }); state.xProv = DEBRIDS[(pi + 1) % DEBRIDS.length][0]; paintProv(); return; }

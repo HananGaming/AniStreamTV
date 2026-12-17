@@ -14,7 +14,7 @@ test('Torrentio is the only preinstalled add-on, on by default, switchable, and 
 
 test('Anime playback can use the add-ons: AniList id -> IMDb id, then lib/lite.js, and the Sources sheet lists them', () => {
   const a = read('api/index.js'), add = read('lib/addons.js'), m = read('public/main.js');
-  assert.ok(a.includes("case 'addon_sources'") && a.includes('addons.imdbId(q.id)'));
+  assert.ok(a.includes("case 'addon_sources'") && a.includes('addons.imdbId('));
   assert.ok(add.includes('arm.haglund.dev/api/v2/ids?source=anilist&id=') && add.includes('async function imdbId'));
   assert.ok(/function addonReq\(a, ep, only\)/.test(m) && m.includes("action: 'addon_sources'"));
   assert.ok(/function addonPlay\(d, startAt, tk\)/.test(m) && m.includes('state.addonTried = true'));

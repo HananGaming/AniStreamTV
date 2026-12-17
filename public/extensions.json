@@ -1,0 +1,48 @@
+[
+  {
+    "id": "animex",
+    "name": "AnimeX",
+    "type": "provider",
+    "provider": "animex",
+    "baseUrl": "https://animex.one",
+    "note": "Anime source, same engine as the built-in AnimeX",
+    "adult": false
+  },
+  {
+    "id": "animeyubi",
+    "name": "AnimeYubi",
+    "type": "provider",
+    "provider": "animeyubi",
+    "baseUrl": "https://animeyubi.com",
+    "note": "Anime source, same engine as the built-in AnimeYubi",
+    "adult": false
+  },
+  {
+    "id": "eshentai",
+    "name": "EsHentai",
+    "baseUrl": "https://eshentai.tv",
+    "searchUrl": "https://eshentai.tv/?s={query}",
+    "resultSelector": ".item_card",
+    "titleSelector": ".card__title",
+    "resultLinkSelector": "a.card__cover",
+    "episodeUrl": "https://eshentai.tv/ver/{slug}/episodio-{ep}",
+    "mediaSelector": "iframe",
+    "followIframe": true,
+    "adult": true,
+    "note": "Hentai site with Spanish subtitles"
+  },
+  {
+    "id": "hentaila",
+    "name": "Hentaila",
+    "baseUrl": "https://hentaila.tv",
+    "searchUrl": "https://hentaila.tv/?s={query}",
+    "resultSelector": ".item_card",
+    "titleSelector": ".card__title",
+    "resultLinkSelector": "a.card__cover",
+    "episodeUrl": "https://hentaila.tv/ver/{slug}/episode-{ep}",
+    "mediaSelector": "iframe",
+    "followIframe": true,
+    "adult": true,
+    "note": "Hentai site with Spanish subtitles"
+  }
+]

@@ -72,7 +72,9 @@ test('UI: site extensions are added in Settings, gated 18+, and used by the play
   assert.ok(/name: 'EsHentai'/.test(m) && /name: 'Hentaila'/.test(m) && !/Hentaimama\.io/.test(m), '18+ prests are sites the server can fetch (Cloudflare-hosted sites answer 403)');
   assert.ok(m.includes("case 'site_import'") || read('api/index.js').includes("case 'site_import'"));
   assert.ok(m.includes("action: 'addon_sources'") && m.includes('sites: sitesParam()'));
-  assert.ok(m.includes("siteList().length") && m.includes("'Site extensions (JSON)'"));
+  assert.ok(m.includes('function siteList()') && m.includes("'Site extensions (JSON)'"));
+  assert.ok(m.includes('function siteOn(') && m.includes('function setSiteOn(') && m.includes('ea_site_on'), 'sources are switched on one by one');
+  assert.ok(read('public/extensions.json').includes('"type": "provider"') && read('public/extensions.json').includes('EsHentai'));
   assert.ok(m.includes('site_import') && m.includes('CloudStream .cs3 plugins cannot run in this app'));
   assert.ok(c.includes('textarea#xUrl'));
 });

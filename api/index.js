@@ -718,10 +718,37 @@ async function handle(req, res) {
         if (req.method === 'POST') { const b = await readBody(req); input = { json: b.json, url: b.url }; }
         return send(res, 200, { sites: await siteExt.importInput(input) }, 'no-store');
       }
-      case 'addon_sources': {        // the viewer's add-ons and site extensions for an anime title
-        let sid = q.id;
-        try { sid = await addons.imdbId(q.id); } catch (e) { if (q.sites) sid = q.id; else throw e; }
-        return send(res, 200, await lite.sources(Object.assign({}, q, { id: sid }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }), 'no-store');
+      case 'addon_sources': {        // the viewer's add-ons, site extensions and provider extensions for an anime title
+        const anilistId = q.id;
+        let sites = []; try { sites = q.sites ? JSON.parse(q.sites) : []; } catch (e) { sites = []; }
+        const providers = sites.filter(x => x && x.type === 'provider' && SOURCES[x.provider]);
+        const scrapers = sites.filter(x => x && x.type !== 'provider');
+        let out = { direct: null, list: [], chosen: null, perAddon: [] }, err = null;
+        if (scrapers.length || q.addons) {
+          let sid = anilistId;
+          try { sid = await addons.imdbId(anilistId); } catch (e) { if (!scrapers.length) err = e; }
+          if (!err) {
+            try { out = await lite.sources(Object.assign({}, q, { id: sid, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
+            catch (e) { err = e; }
+          }
+        }
+        if (providers.length) {
+          const { titles, ep } = parseQuery(q);
+          for (const p of providers) {
+            try {
+              const r = await turbo.race([candidate(p.provider, titles, ep, q)], { signal: req.signal, maxParallel: 1 });
+              const f = finish(r.result, origin);
+              const direct = { url: f.url, proxyUrl: f.proxyUrl, type: f.type, mp4: f.type !== 'hls', headers: f.headers || {}, subtitles: f.subtitles || [], provider: p.provider, matched: p.name + (r.result.matched && r.result.matched !== p.provider ? ' · ' + r.result.matched : ''), quality: r.result.quality || 'auto', hardsub: !!r.result.hardsub, skip: r.result.skip || undefined };
+              out.direct = direct; out.chosen = { id: p.provider, addon: p.name, label: r.result.matched || p.name, res: 0, size: 0, seeds: 0, kind: 'direct', tags: [] };
+              out.list.push(out.chosen); out.perAddon.push({ name: p.name, n: 1 }); break;
+            } catch (e) {
+              out.perAddon.push({ name: p.name, n: 0, err: clean((e.trace && e.trace[0] && e.trace[0].msg) || e.message, 120) });
+              if (turbo.isAbort(e)) throw e;
+            }
+          }
+        }
+        if (!out.direct && !(out.list || []).length && err) throw err;
+        return send(res, 200, out, 'no-store');
       }
       // AniStreamTV is anime-only: movie/TV/lite/sports actions were removed (410 above).
       case 'subs':

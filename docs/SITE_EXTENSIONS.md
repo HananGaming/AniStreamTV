@@ -4,7 +4,7 @@ Site extensions let you add a website that is not a Stremio / Nuvio add-on. They
 
 ## Add one
 
-Settings → Extra sources → **Site extensions (JSON)**.
+Settings → Extra sources → **Site extensions (JSON)** shows the catalog from `public/extensions.json`. Switch each source on or off there; nothing is on by default. Sources that are `type: "provider"` run the same server engine as the built-in sources (AnimeX, AnimeYubi, AniKoto, AniWaves).
 
 Paste a config, a JSON list of configs, or an `https://` link to one. You can also clear your extensions there.
 
