@@ -40,7 +40,7 @@ OAuth flow and none is stored anywhere.
 
 - Sources: streams come from the bundled anime source aggregator raced
   through `lib/turbo.js`; `?action=debug` shows per-provider status. A
-  future Miru-style JavaScript extension manager is documented, not built,
+  future Cloudstream 3 Json extension manager is documented, not built,
   in [docs/ANIME_ONLY.md](docs/ANIME_ONLY.md).
 - Removed-feature files from the original app (`public/lite.html`,
   `lib/movies.js`, …) may still exist in the repo but are not loaded,
