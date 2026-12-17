@@ -1102,10 +1102,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   // Source extensions: a JSON catalog (extensions.json) of sources that work, each switched on individually in Settings.
   // type "provider" runs the same server engine as the built-in AnimeX / AnimeYubi / AniKoto / AniWaves; site entries are JSON scrapers.
   var SITE_PRE = [
-    { id: 'animex', name: 'AnimeX', type: 'provider', provider: 'animex', baseUrl: 'https://animex.one', note: 'Anime source, same engine as the built-in AnimeX', adult: false },
-    { id: 'animeyubi', name: 'AnimeYubi', type: 'provider', provider: 'animeyubi', baseUrl: 'https://animeyubi.com', note: 'Anime source, same engine as the built-in AnimeYubi', adult: false },
-    { id: 'eshentai', name: 'EsHentai', baseUrl: 'https://eshentai.tv', searchUrl: 'https://eshentai.tv/?s={query}', resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover', episodeUrl: 'https://eshentai.tv/ver/{slug}/episodio-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true, note: 'Hentai site with Spanish subtitles' },
-    { id: 'hentaila', name: 'Hentaila', baseUrl: 'https://hentaila.tv', searchUrl: 'https://hentaila.tv/?s={query}', resultSelector: '.item_card', titleSelector: '.card__title', resultLinkSelector: 'a.card__cover', episodeUrl: 'https://hentaila.tv/ver/{slug}/episode-{ep}', mediaSelector: 'iframe', followIframe: true, adult: true, note: 'Hentai site with Spanish subtitles' }
+    { id: 'animegg', name: 'AnimeGG', type: 'provider', provider: 'animegg', baseUrl: 'https://www.animegg.org', note: 'Anime source (HLS/MP4, English stream)', adult: false },
+    { id: 'kaa', name: 'KickAssAnime', type: 'provider', provider: 'kaa', baseUrl: 'https://www.kickassanime.moe', note: 'Anime source (HLS, English stream)', adult: false },
+    { id: 'hentaisea', name: 'Hentaisea', baseUrl: 'https://hentaisea.com', searchUrl: 'https://hentaisea.com/search?q={query}', resultSelector: 'article.card', titleSelector: 'h3.card__title', resultLinkSelector: 'h3.card__title a', mediaSelector: '.player', followIframe: false, adult: true, note: 'Hentai with English subtitles' }
   ];
   var SITE_CATALOG = null;
   function siteCat() { return SITE_CATALOG && SITE_CATALOG.length ? SITE_CATALOG : SITE_PRE; }
@@ -2209,7 +2208,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     ea_autoskip: 'Jumps over openings and endings when the player knows where they are.',
     ea_hero: 'The big banner at the top changes title every few seconds. Off keeps it still and saves power.',
     ea_via: 'Which source Play uses. Stremio / Nuvio / sites & debrid asks enabled add-ons and JSON site extensions, and uses your debrid account for torrents.',
-    ea_adult_src: 'Shows site extensions marked 18+ (for example EsHentai and Hentaila). Off by default.',
+    ea_adult_src: 'Shows site extensions marked 18+ (for example Hentaisea). Off by default.',
   };
   var cineGroup = 0, cineQ = '';
   function cineSearch() {                                                         // Cinematic settings search: while something is typed, every matching option from every category is listed

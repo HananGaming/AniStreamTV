@@ -1,0 +1,8 @@
+{
+  "name": "AnimeGG",
+  "type": "provider",
+  "provider": "animegg",
+  "baseUrl": "https://www.animegg.org",
+  "note": "Anime source (HLS/MP4, English stream)",
+  "adult": false
+}

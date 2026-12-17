@@ -425,11 +425,13 @@ const SOURCES = {
   anikoto:   (q, titles, ep) => viaAnivexa(q.id, ep, 'anikoto', q.audio),
   animeyubi: (q, titles, ep) => viaAnimeYubi(titles, ep, q.audio).then(probeStream),
   aniwaves:  (q, titles, ep) => viaAnivexa(q.id, ep, 'aniwaves', q.audio),
+  animegg:   (q, titles, ep) => viaAnivexa(q.id, ep, 'animegg', q.audio),
+  kaa:       (q, titles, ep) => viaAnivexa(q.id, ep, 'kaa', q.audio),
 };
 const AUTO_ORDER = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
-const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves']);
-const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30 };           // starting estimates; the race learns the real numbers
-const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000 };
+const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves', 'animegg', 'kaa']);
+const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30 };           // starting estimates; the race learns the real numbers
+const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000 };
 function pickOrder(orderStr, skip, hasId) {
   const want = String(orderStr || '').split(',').map(x => x.trim()).filter(k => SOURCES[k]);
   return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)));

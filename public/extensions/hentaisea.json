@@ -1,0 +1,12 @@
+{
+  "name": "Hentaisea",
+  "baseUrl": "https://hentaisea.com",
+  "searchUrl": "https://hentaisea.com/search?q={query}",
+  "resultSelector": "article.card",
+  "titleSelector": "h3.card__title",
+  "resultLinkSelector": "h3.card__title a",
+  "mediaSelector": ".player",
+  "followIframe": false,
+  "adult": true,
+  "note": "Hentai with English subtitles"
+}

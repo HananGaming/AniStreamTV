@@ -1,0 +1,8 @@
+{
+  "name": "KickAssAnime",
+  "type": "provider",
+  "provider": "kaa",
+  "baseUrl": "https://www.kickassanime.moe",
+  "note": "Anime source (HLS, English stream)",
+  "adult": false
+}

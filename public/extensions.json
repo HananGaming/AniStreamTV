@@ -1,48 +1,33 @@
 [
   {
-    "id": "animex",
-    "name": "AnimeX",
+    "id": "animegg",
+    "name": "AnimeGG",
     "type": "provider",
-    "provider": "animex",
-    "baseUrl": "https://animex.one",
-    "note": "Anime source, same engine as the built-in AnimeX",
+    "provider": "animegg",
+    "baseUrl": "https://www.animegg.org",
+    "note": "Anime source (HLS/MP4, English stream)",
     "adult": false
   },
   {
-    "id": "animeyubi",
-    "name": "AnimeYubi",
+    "id": "kaa",
+    "name": "KickAssAnime",
     "type": "provider",
-    "provider": "animeyubi",
-    "baseUrl": "https://animeyubi.com",
-    "note": "Anime source, same engine as the built-in AnimeYubi",
+    "provider": "kaa",
+    "baseUrl": "https://www.kickassanime.moe",
+    "note": "Anime source (HLS, English stream)",
     "adult": false
   },
   {
-    "id": "eshentai",
-    "name": "EsHentai",
-    "baseUrl": "https://eshentai.tv",
-    "searchUrl": "https://eshentai.tv/?s={query}",
-    "resultSelector": ".item_card",
-    "titleSelector": ".card__title",
-    "resultLinkSelector": "a.card__cover",
-    "episodeUrl": "https://eshentai.tv/ver/{slug}/episodio-{ep}",
-    "mediaSelector": "iframe",
-    "followIframe": true,
+    "id": "hentaisea",
+    "name": "Hentaisea",
+    "baseUrl": "https://hentaisea.com",
+    "searchUrl": "https://hentaisea.com/search?q={query}",
+    "resultSelector": "article.card",
+    "titleSelector": "h3.card__title",
+    "resultLinkSelector": "h3.card__title a",
+    "mediaSelector": ".player",
+    "followIframe": false,
     "adult": true,
-    "note": "Hentai site with Spanish subtitles"
-  },
-  {
-    "id": "hentaila",
-    "name": "Hentaila",
-    "baseUrl": "https://hentaila.tv",
-    "searchUrl": "https://hentaila.tv/?s={query}",
-    "resultSelector": ".item_card",
-    "titleSelector": ".card__title",
-    "resultLinkSelector": "a.card__cover",
-    "episodeUrl": "https://hentaila.tv/ver/{slug}/episode-{ep}",
-    "mediaSelector": "iframe",
-    "followIframe": true,
-    "adult": true,
-    "note": "Hentai site with Spanish subtitles"
+    "note": "Hentai with English subtitles"
   }
 ]

@@ -69,12 +69,13 @@ test('site playback: search result, title match, episode URL, media selector and
 test('UI: site extensions are added in Settings, gated 18+, and used by the player source', () => {
   const m = read('public/main.js'), c = read('public/styles.css');
   assert.ok(m.includes("store.get('ea_adult_src', false)") && /\[\'ea_adult_src\', '18\+ site extensions'/.test(m));
-  assert.ok(/name: 'EsHentai'/.test(m) && /name: 'Hentaila'/.test(m) && !/Hentaimama\.io/.test(m), '18+ prests are sites the server can fetch (Cloudflare-hosted sites answer 403)');
+  assert.ok(/name: 'Hentaisea'/.test(m) && !/EsHentai|Hentaila/.test(m), '18+ preset is the English-subtitled site the server can fetch');
   assert.ok(m.includes("case 'site_import'") || read('api/index.js').includes("case 'site_import'"));
   assert.ok(m.includes("action: 'addon_sources'") && m.includes('sites: sitesParam()'));
   assert.ok(m.includes('function siteList()') && m.includes("'Site extensions (JSON)'"));
   assert.ok(m.includes('function siteOn(') && m.includes('function setSiteOn(') && m.includes('ea_site_on'), 'sources are switched on one by one');
-  assert.ok(read('public/extensions.json').includes('"type": "provider"') && read('public/extensions.json').includes('EsHentai'));
+  assert.ok(read('public/extensions.json').includes('"type": "provider"') && read('public/extensions.json').includes('Hentaisea'));
+  for (const n of ['animegg', 'kaa', 'hentaisea']) assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'extensions', n + '.json')), 'separate json ' + n);
   assert.ok(m.includes('site_import') && m.includes('CloudStream .cs3 plugins cannot run in this app'));
   assert.ok(c.includes('textarea#xUrl'));
 });

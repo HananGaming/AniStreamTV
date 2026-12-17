@@ -6,9 +6,11 @@ Site extensions let you add a website that is not a Stremio / Nuvio add-on. They
 
 Settings → Extra sources → **Site extensions (JSON)** shows the catalog from `public/extensions.json`. Switch each source on or off there; nothing is on by default. Sources that are `type: "provider"` run the same server engine as the built-in sources (AnimeX, AnimeYubi, AniKoto, AniWaves).
 
-Paste a config, a JSON list of configs, or an `https://` link to one. You can also clear your extensions there.
+Each catalog source also exists as its own file in `public/extensions/` (`animegg.json`, `kaa.json`, `hentaisea.json`), so you can add one separately by pasting that file's contents or its `https://…/extensions/<name>.json` link. Paste a config, a JSON list of configs, or an `https://` link to one. You can also clear your extensions there.
 
-The 18+ preinstalled extensions (EsHentai, Hentaila) are off until **Settings → Interface & playback → 18+ site extensions** is on.
+The 18+ extension (Hentaisea, English subtitles) is off until **Settings → Interface & playback → 18+ site extensions** is on.
+
+Provider extensions available: `animegg` (AnimeGG) and `kaa` (KickAssAnime).
 
 ## Config fields
 
