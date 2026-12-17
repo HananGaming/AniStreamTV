@@ -36,43 +36,6 @@ it: register your own AniList API client with redirect URL
 [docs/ANIME_ONLY.md](docs/ANIME_ONLY.md)). No client secret exists in this
 OAuth flow and none is stored anywhere.
 
-## Run it / deploy it
-
-Local dev (app + API on http://localhost:3000):
-
-```sh
-npm install
-npm start
-```
-
-Cloudflare Workers (frontend + API from one Worker named `anistreamtv`):
-
-```sh
-npm install
-npx wrangler deploy
-```
-
-Set `ANILIST_CLIENT_ID` in `wrangler.jsonc` vars (or
-`npx wrangler secret put ANILIST_CLIENT_ID`) before deploying if you want
-AniList linking. Full instructions: [docs/ANIME_ONLY.md](docs/ANIME_ONLY.md).
-
-Samsung Tizen package: `npm run build:wgt` → `AniStreamTV.wgt`.
-Android TV/Fire TV: `python3 tools/build_apk.py` → `AniStreamTV.apk`
-(see [docs/ANDROID.md](docs/ANDROID.md)).
-
-On the TV, if you self-host, set Settings → Stream server to your
-AniStreamTV Worker URL. The browser build needs nothing: it uses its own
-origin.
-
-## Tests
-
-```sh
-for f in tests/*.test.js; do node "$f"; done
-python3 tools/check_compat.py
-```
-
-(`npm test` uses `node --test`, which breaks in some sandboxed Node wrappers.)
-
 ## Notes
 
 - Sources: streams come from the bundled anime source aggregator raced
@@ -82,3 +45,4 @@ python3 tools/check_compat.py
 - Removed-feature files from the original app (`public/lite.html`,
   `lib/movies.js`, …) may still exist in the repo but are not loaded,
   linked, or routed to.
+  
