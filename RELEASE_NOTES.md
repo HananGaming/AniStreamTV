@@ -1,12 +1,11 @@
-# AniStreamTV — v1.20.1
+# AniStreamTV — v1.20.2
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
 Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
 
-## What is new in v1.20.1
-- **18+ sources fixed**: Hentaimama blocks the server with Cloudflare 403, so the preinstalled 18+ site extensions are now **EsHentai** and **Hentaila**, which answer from the server and play.
-- **Player Logic sites**: EsHentai, Hentaila and other Player Logic sites decode their stream directly (the obfuscated `x-secure-token` plus the API request) and return the real HLS link.
-- **Add-on error fixed**: when your add-ons have no IMDb id but a site extension gives a stream, the site stream now plays instead of showing "Add-ons need an IMDb id".
+## What is new in v1.20.2
+- **New app icon and logo**: the AniStreamTV mark on a dark violet tile, used for the Android launcher (all densities), the Android TV banner, the Samsung Tizen icon, the website favicon and the share image.
+- Everything from v1.20.1: **EsHentai** and **Hentaila** as 18+ site extensions, Player Logic stream decoding, site stream playback when add-ons have no IMDb id.
 
 ## What was new in v1.20.0
 - **Stremio / Nuvio / debrid source**: pick **Stremio / Nuvio / sites & debrid** under Settings → Anime source or in the player Source menu. All enabled Stremio and Nuvio add-ons are asked, and torrents use your debrid account or the built-in P2P engine.
@@ -23,4 +22,4 @@ Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; th
 - The website needs a Cloudflare Worker deploy (`npx wrangler deploy`) for server-side changes.
 
 ## Previous release
-See the GitHub releases page for v1.20.0 and older notes.
+See the GitHub releases page for v1.20.1 and older notes.

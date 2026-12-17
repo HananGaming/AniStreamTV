@@ -1,0 +1,8 @@
+
+AniStreamTV local server running
+
+  Laptop : http://localhost:3000
+  TV     : http://10.124.21.50:3000   <- enter this in the TV app: Settings > Stream server
+  TV     : http://10.30.29.212:3000   <- enter this in the TV app: Settings > Stream server
+
+home query failed, falling back to trending: This operation was aborted

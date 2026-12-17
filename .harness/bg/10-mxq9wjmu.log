@@ -1,0 +1,7 @@
+
+AniStreamTV local server running
+
+  Laptop : http://localhost:3999
+  TV     : http://10.124.21.50:3999   <- enter this in the TV app: Settings > Stream server
+  TV     : http://10.31.91.248:3999   <- enter this in the TV app: Settings > Stream server
+
