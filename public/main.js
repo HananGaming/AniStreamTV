@@ -1108,6 +1108,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     { id: 'aniwaves', name: 'AniWaves', type: 'provider', provider: 'aniwaves', baseUrl: 'https://aniwaves.ru', note: 'Anime source (HLS, English)', adult: false },
     { id: 'animegg', name: 'AnimeGG', type: 'provider', provider: 'animegg', baseUrl: 'https://www.animegg.org', note: 'Anime source (MP4, English)', adult: false },
     { id: 'kaa', name: 'KickAssAnime', type: 'provider', provider: 'kaa', baseUrl: 'https://www.kickassanime.moe', note: 'Anime source (HLS, English)', adult: false },
+    { id: 'animepahe', name: 'AnimePahe', type: 'provider', provider: 'animepahe', baseUrl: 'https://animepahe.pw', note: 'Anime source (MP4/HLS, English) - may need your own IP (Cloudflare)', adult: false },
     { id: 'anikage', name: 'Anikage', type: 'provider', provider: 'anikage', baseUrl: 'https://anikage.cc', note: 'Anime source (HLS, English soft-subs)', adult: false },
     { id: 'hstream', name: 'Hstream', type: 'provider', provider: 'hstream', baseUrl: 'https://hstream.moe', note: 'Hentai, 18+ (MP4 720p + English VTT)', adult: true },
     { id: 'hentaihaven', name: 'HentaiHaven', type: 'provider', provider: 'hentaihaven', baseUrl: 'https://hentaihaven.xxx', note: 'Hentai, 18+ (HLS, English)', adult: true },

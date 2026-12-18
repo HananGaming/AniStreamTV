@@ -1,7 +1,14 @@
-# AniStreamTV — v1.20.6
+# AniStreamTV — v1.20.7
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
 Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
+
+## What is new in v1.20.7
+- **AnimePahe** provider added (`/api?m=search` -> release list -> `/play/` -> kwik stream, Dean Edwards unpack). Note: animepahe sits behind Cloudflare; it answers 403 from datacenter servers/Workers, so it works only when your own connection passes the challenge.
+- **Hstream search fixed**: it now uses its Livewire form (`live-search`), so titles like *Hitozuma Life: One Time Gal* resolve to the right episodes.
+- **Add-ons without an IMDb id**: the server now looks up an IMDb id by title name (Cinemeta search, then Kitsu `kitsu:<id>`), so Torrentio and other Stremio add-ons can be asked for anime with no IMDb entry instead of failing with "No IMDb id is known".
+- **Hentaimama search fix**: titles with a colon ("Title: Subtitle") and punctuation are retried as plain words; also post-id read from `data-post`.
+- Hentaimama and site extensions no longer depend on an IMDb id at all.
 
 ## What is new in v1.20.6
 - **Anikage** provider (English anime, HLS + English soft-subs), **Hstream** provider (18+, MP4 720p + English VTT), **HentaiHaven** provider (18+, HLS).

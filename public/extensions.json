@@ -81,6 +81,15 @@
     "adult": true
   },
   {
+    "id": "animepahe",
+    "name": "AnimePahe",
+    "type": "provider",
+    "provider": "animepahe",
+    "baseUrl": "https://animepahe.pw",
+    "note": "Anime source (MP4/HLS, English) - may need your own IP (Cloudflare)",
+    "adult": false
+  },
+  {
     "name": "Hentaisea",
     "baseUrl": "https://hentaisea.com",
     "searchUrl": "https://hentaisea.com/search?q={query}",

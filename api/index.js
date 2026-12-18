@@ -405,19 +405,36 @@ async function viaAnikage(titles, ep, audio) {
   throw new Error('no sources');
 }
 
-// 0h) Hstream (hstream.moe): search HTML -> episode page (e_id + CSRF) -> POST /player/api -> stream domain + stream_url -> x264.720p.mp4 + eng.vtt
+// 0h) Hstream (hstream.moe): its search is the Livewire form POST /search live-search (needs the page _token + XSRF cookie).
+//     Episode page gives e_id + CSRF -> POST /player/api -> stream domain + stream_url -> x264.720p.mp4 + eng.vtt
 const HS = 'https://hstream.moe';
+async function hstreamSearch(q) {
+  const r0 = await fetch(HS + '/search', { headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(12000) });
+  if (!r0.ok) throw new Error('hstream HTTP ' + r0.status);
+  const cookie = (r0.headers.getSetCookie ? r0.headers.getSetCookie().join('; ') : (r0.headers.get('set-cookie') || ''));
+  const h0 = await r0.text();
+  const tok = (/name="_token" value="([^"]+)"/.exec(h0) || [])[1] || '';
+  const xs = (cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1] || '';
+  const r = await fetch(HS + '/search', {
+    method: 'POST', signal: AbortSignal.timeout(12000),
+    headers: { 'User-Agent': UA, 'Content-Type': 'application/x-www-form-urlencoded', Accept: 'text/html', Referer: HS + '/search', Origin: HS, Cookie: cookie, 'X-XSRF-TOKEN': decodeURIComponent(xs) },
+    body: '_token=' + encodeURIComponent(tok) + '&live-search=' + encodeURIComponent(q)
+  });
+  if (!r.ok) throw new Error('hstream search HTTP ' + r.status);
+  return r.text();
+}
 async function viaHstream(titles, ep) {
-  const q = titles[0];
-  const r = await fetch(HS + '/search?q=' + encodeURIComponent(q), { headers: { 'User-Agent': UA, Accept: 'text/html' }, signal: AbortSignal.timeout(12000) });
-  if (!r.ok) throw new Error('hstream HTTP ' + r.status);
-  const html = await r.text();
-  const items = [], re = /href="(https:\/\/hstream\.moe\/hentai\/[^"]+)"[\s\S]{0,700}?alt="([^"]+)"/g;
-  let m; while ((m = re.exec(html))) items.push({ href: m[1], title: m[2] });
   const base = t => t.replace(/\s*-\s*\d+\s*$/, '').trim();
   const num = t => { const x = /(\d+)\s*$/.exec(t); return x ? +x[1] : 1; };
-  const seen = {}, uniq = [];
-  items.forEach(i => { if (!seen[i.href]) { seen[i.href] = 1; uniq.push(i); } });
+  let uniq = [];
+  for (const q of titles.slice(0, 3)) {
+    const html = await hstreamSearch(q);
+    const items = [], re = /href="(https:\/\/hstream\.moe\/hentai\/[^"]+)"[\s\S]{0,700}?alt="([^"]+)"/g;
+    let m; while ((m = re.exec(html))) items.push({ href: m[1], title: m[2] });
+    const seen = {};
+    uniq = items.filter(i => { if (seen[i.href]) return false; seen[i.href] = 1; return true; });
+    if (uniq.length) break;
+  }
   const hit = bestMatch(uniq, titles, i => base(i.title), 60);
   if (!hit) throw turbo.absent('not found');
   const series = base(hit.title);
@@ -442,6 +459,71 @@ async function viaHstream(titles, ep) {
   if (!domain || !j.stream_url) throw new Error('no stream domains');
   const baseUrl = domain + '/' + j.stream_url;
   return { url: baseUrl + '/x264.720p.mp4', headers: { Referer: HS + '/' }, subtitles: [{ lang: 'en', label: 'English', url: baseUrl + '/eng.vtt' }], mp4: true, quality: '720p', matched: 'hstream ' + (j.title || hit.title), forceProxy: true };
+}
+
+// 0j) AnimePahe (animepahe.pw): JSON API search -> release list -> play page -> #resolutionMenu kwik links.
+//     animepahe sits behind a Cloudflare challenge: from a datacenter host (Cloudflare Workers) the API answers 403;
+//     from a home/TV connection it works. Kwik packs its stream URL with Dean Edwards packer or an obfuscated form.
+const AP = 'https://animepahe.pw';
+async function apJson(url, ref) {
+  const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json, text/javascript, */*; q=0.01', 'X-Requested-With': 'XMLHttpRequest', Referer: ref || AP + '/' }, signal: AbortSignal.timeout(12000) });
+  const t = await r.text();
+  if (!r.ok || /Just a moment|challenge-platform/i.test(t)) throw new Error('animepahe Cloudflare HTTP ' + r.status);
+  return JSON.parse(t);
+}
+function kwikUnpack(html) {
+  // packed: eval(function(p,a,c,k,e,d){...}('...',a,c,'...'.split('|'),0,{))
+  const m = /eval\(function\(p,a,c,k,e,d\)\{[\s\S]*?\}\('((?:\\.|[^'\\])*)'\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*'((?:\\.|[^'\\])*)'\.split\('\|'\)/.exec(html);
+  if (m) {
+    let payload = m[1].replace(/\\'/g, "'"), radix = +m[2], count = +m[3], syms = m[4].split('|');
+    const word = n => { let d = n % radix, p = n >= radix ? word(Math.floor(n / radix)) : ''; return p + (d > 35 ? String.fromCharCode(d + 29) : d.toString(36)); };
+    for (let i = count - 1; i >= 0; i--) { const w = syms[i]; if (!w) continue; payload = payload.replace(new RegExp('\\b' + word(i).replace(/[$]/g, '\\$') + '\\b', 'g'), w); }
+    const u = /https?:\/\/[^"'\s<>]+?\.(?:m3u8|mp4)(?:\?[^"'\s<>]*)?/i.exec(payload);
+    if (u) return u[0];
+  }
+  const f = /\("(\w+)",\d+,"(\w+)",(\d+),(\d+),\d+\)/.exec(html);   // obfuscated kwik form
+  if (f) {
+    const key = f[2], idx = {}; for (let i = 0; i < key.length; i++) idx[key[i]] = i;
+    let out = '', i = 0; while (i < f[1].length) { let e = ''; while (i < f[1].length && f[1][i] !== key[+f[4]]) { e += String(idx[f[1][i]]); i++; } i += +f[4]; if (e) out += String.fromCharCode(parseInt(e, +f[4]) - +f[3]); }
+    const u = /https?:\/\/[^"'\s<>]+?\.(?:m3u8|mp4)(?:\?[^"'\s<>]*)?/i.exec(out.replace(/\\\//g, '/'));
+    if (u) return u[0];
+  }
+  return '';
+}
+async function viaAnimepahe(titles, ep, audio) {
+  let hit = null, page = null;
+  for (const q of titles.slice(0, 3)) {
+    const d = await apJson(AP + '/api?m=search&q=' + encodeURIComponent(q), AP);
+    const list = Array.isArray(d) ? d : (d && d.data) || [];
+    hit = bestMatch(list, titles, x => x.title || '', 55);
+    if (hit) break;
+  }
+  if (!hit) throw turbo.absent('not found');
+  const session = hit.session || hit.id;
+  for (let pg = 1; pg <= 4; pg++) {
+    const d = await apJson(AP + '/api?m=release&id=' + encodeURIComponent(session) + '&sort=episode_asc&page=' + pg, AP + '/anime/' + session);
+    const list = Array.isArray(d) ? d : (d && d.data) || [];
+    const e = list.find(x => Number(x.episode) === Number(ep));
+    if (e) { page = e; break; }
+    if (!list.length || pg >= ((d && d.last_page) || 1)) break;
+  }
+  if (!page) throw turbo.absent('no episode ' + ep);
+  const pr = await fetch(AP + '/play/' + encodeURIComponent(session) + '/' + encodeURIComponent(page.session), { headers: { 'User-Agent': UA, Accept: 'text/html', Referer: AP + '/anime/' + session }, signal: AbortSignal.timeout(12000) });
+  if (!pr.ok) throw new Error('animepahe play HTTP ' + pr.status);
+  const ph = await pr.text();
+  const want = audio === 'dub' ? 'eng' : 'jpn';
+  const btns = [], re = /<button[^>]*data-src="([^"]+)"[^>]*data-audio="([^"]*)"[^>]*>([^<]*)<\/button>/g; let m;
+  while ((m = re.exec(ph))) btns.push({ src: m[1], audio: m[2].toLowerCase(), q: m[3].trim() });
+  const ordered = btns.filter(b => !b.audio || b.audio === want || b.audio === 'jpn').sort((a, b) => (parseInt(b.q, 10) || 0) - (parseInt(a.q, 10) || 0));
+  for (const b of ordered.slice(0, 4)) {
+    try {
+      const kr = await fetch(b.src, { headers: { 'User-Agent': UA, Referer: AP + '/' }, signal: AbortSignal.timeout(12000) });
+      const kh = await kr.text();
+      const u = kwikUnpack(kh);
+      if (u) return { url: u, headers: { Referer: 'https://kwik.cx/' }, subtitles: [], mp4: /\.mp4/i.test(u), quality: b.q || 'auto', matched: 'animepahe ' + (b.q || '') + ' ' + want, forceProxy: true };
+    } catch (e) { if (turbo.isAbort(e)) throw e; }
+  }
+  throw new Error('no playable kwik stream');
 }
 
 // 0i) HentaiHaven (hentaihaven.xxx): CMS WordPress search -> series page episodes -> episode page m3u8
@@ -535,11 +617,12 @@ const SOURCES = {
   anikage:   (q, titles, ep) => viaAnikage(titles, ep, q.audio),
   hstream:   (q, titles, ep) => viaHstream(titles, ep),
   hentaihaven: (q, titles, ep) => viaHentaihaven(titles, ep),
+  animepahe: (q, titles, ep) => viaAnimepahe(titles, ep, q.audio),
 };
 const AUTO_ORDER = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
 const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves', 'animegg', 'kaa']);
-const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20 };           // starting estimates; the race learns the real numbers
-const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000 };
+const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20, animepahe: 30 };           // starting estimates; the race learns the real numbers
+const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000, animepahe: 16000 };
 function pickOrder(orderStr, skip, hasId) {
   const want = String(orderStr || '').split(',').map(x => x.trim()).filter(k => SOURCES[k]);
   return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)));
@@ -836,11 +919,12 @@ async function handle(req, res) {
         let out = { direct: null, list: [], chosen: null, perAddon: [] }, err = null;
         if (scrapers.length || q.addons) {
           let sid = anilistId;
-          try { sid = await addons.imdbId(anilistId); } catch (e) { if (!scrapers.length) err = e; }
-          if (!err) {
-            try { out = await lite.sources(Object.assign({}, q, { id: sid, pick: q.pick || '', strict: q.strict ? 1 : 0, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
-            catch (e) { err = e; }
+          if (q.addons) {                                 // add-ons read IMDb ids (or kitsu:<id>): look one up by id or title name; sites need none
+            const nameList = [q.title, q.alt].concat(String(q.syn || '').split('|')).map(x => String(x || '').trim()).filter(Boolean);
+            try { sid = await addons.imdbId(anilistId, nameList); } catch (e) { err = e; }   // no id: lite still runs the site extensions
           }
+          try { out = await lite.sources(Object.assign({}, q, { id: sid, pick: q.pick || '', strict: q.strict ? 1 : 0, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
+          catch (e) { err = e; }
         }
         if (providers.length) {
           const { titles, ep } = parseQuery(q);
