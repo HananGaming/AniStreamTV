@@ -17,6 +17,6 @@
   "kv_namespaces": [{ "binding": "STORE" }],
   // "VERCEL" only tells the bundled Anivexa API to skip its local-disk cache (Workers have no disk)
   // ANILIST_CLIENT_ID (required for AniList linking): create YOUR AniList client at https://anilist.co/settings/developer with redirect URL = https://<your AniStreamTV domain>/link.html, then set its id here or as a Worker secret/var. Empty = linking disabled with a clear message.
-  "vars": { "VERCEL": "1", "ANILIST_CLIENT_ID": "" },
+  "vars": { "VERCEL": "1", "ANILIST_CLIENT_ID": "60091" },
   "observability": { "enabled": true }
 }

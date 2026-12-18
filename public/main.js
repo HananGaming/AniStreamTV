@@ -838,6 +838,9 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
       renderAniList(); return a;
     });
   }
+  function qr(box, text) {                                                         // QR code as an image (vendored qr.js); silently nothing if it cannot be made
+    try { if (!window.qrcode || !box) return; var q = window.qrcode(0, 'M'); q.addData(text); q.make(); box.innerHTML = '<img alt="QR code" src="' + q.createDataURL(6, 2) + '">'; } catch (e) { if (box) box.innerHTML = ''; }
+  }
   function renderAniList() {
     var a = alAuth();
     $('alWho').textContent = a ? 'Linked to AniList as ' + (a.name || '…') + '. Episodes you finish here update your AniList progress.'
@@ -3369,7 +3372,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   // ======================= Bridge for public/live.js (Live TV) =======================
   var EA = window.EA = { state: state, $: $, el: el, esc: esc, ic: ic, fmt: fmt, store: store, toast: toast, setFocus: setFocus, KEY: KEY, isBackKey: isBackKey, apiBase: apiBase, video: video,
     card: card, keyOf: keyOf, progOf: progOf, getProg: getProg, getHist: getHist, inList: inList, listItem: listItem, openDetail: openDetail, aniQuery: aniQuery, aniMap: aniMap, tname: tname, airIn: airIn, fmtTime: fmtTime, paintAir: paintAir, paintAirBadges: paintAirBadges, makeRow: makeRow, showHero: showHero, refreshDetailTags: refreshDetailTags, ST_LABEL: ST_LABEL, feed: null,
-    hasCls: hasCls, up: up, srcOpts: srcOpts, play: function (a, ep, t) { return play(a, ep, t); }, IS_TV: IS_TV, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, stopVideo: stopVideo, addons: function () { return { n: addonList().length, list: addonsParam(), names: addonNamesParam() }; }, showTab: showTab, paintTabs: paintTabs, live: null,
+    hasCls: hasCls, up: up, srcOpts: srcOpts, play: function (a, ep, t) { return play(a, ep, t); }, IS_TV: IS_TV, OLD_ENGINE: OLD_ENGINE, CHROME_V: CHROME_V, lite: function () { return LITE; }, stopVideo: stopVideo, addons: function () { return { n: addonList().length, list: addonsParam(), names: addonNamesParam() }; }, showTab: showTab, paintTabs: paintTabs, live: null, qr: qr,
     player: { toggle: togglePlay, seekBy: seek, seekTo: function (t) { var e = eng(); if (e) e.seekTo(t); else video.currentTime = t; },
       refresh: function () { paintPlayBtn(); paintMute(); paintSpeed(); paintCC(); setQualityLabel(); } } };
 

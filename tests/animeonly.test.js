@@ -32,7 +32,7 @@ test('no reference to the original AniStreamTV hosted backend in the shipped app
 test('Cloudflare: independent Worker name, AniList client id is deployer-supplied', () => {
   const w = read('wrangler.jsonc');
   assert.match(w, /"name": "anistreamtv"/);
-  assert.match(w, /"ANILIST_CLIENT_ID": ""/, 'empty until the deployer registers their own AniList client');
+  assert.match(w, /"ANILIST_CLIENT_ID": "\d+"/, 'deployer sets their own AniList client id');
   assert.match(w, /redirect URL = https:\/\/<your AniStreamTV domain>\/link\.html/);
 });
 
