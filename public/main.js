@@ -1102,7 +1102,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
   function debridCfg() { var d = store.get('ea_debrid', null); return d && /^(rd|ad|pm|tb)$/.test(d.p) && typeof d.k === 'string' && d.k.length >= 8 ? d : null; }
   function debridHdr() { var d = debridCfg(); return d ? { 'x-debrid': d.p + ':' + d.k } : undefined; }        // sent with the request, never stored by the server
   function cineproUrl() { var u = store.get('ea_cinepro', ''); return typeof u === 'string' && /^https?:\/\/\S+$/i.test(u) ? u : ''; }
-  // Source extensions: a JSON catalog (extensions.json) of sources that work, each switched on individually in Settings.
+  // Source extensions: built-in providers and optional site scrapers, switched on individually in Settings.
   // type "provider" runs the same server engine as the built-in AnimeX / AnimeYubi / AniKoto / AniWaves; site entries are JSON scrapers.
   var SITE_PRE = [
     { id: 'animex', name: 'AnimeX', type: 'provider', provider: 'animex', baseUrl: 'https://animex.one', note: 'Anime source (same engine as built-in AnimeX)', adult: false },
@@ -1113,11 +1113,11 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     { id: 'kaa', name: 'KickAssAnime', type: 'provider', provider: 'kaa', baseUrl: 'https://www.kickassanime.moe', note: 'Anime source (HLS, English)', adult: false },
     { id: 'animepahe', name: 'AnimePahe', type: 'provider', provider: 'animepahe', baseUrl: 'https://animepahe.pw', note: 'Anime source (MP4/HLS, English) - may need your own IP (Cloudflare)', adult: false },
     { id: 'anikage', name: 'Anikage', type: 'provider', provider: 'anikage', baseUrl: 'https://anikage.cc', note: 'Anime source (HLS, English soft-subs)', adult: false },
+    { id: 'hianime', name: 'HiAnime', type: 'provider', provider: 'hianime', baseUrl: 'https://hianime.fm', note: 'Anime source (HLS, English sub and dub)', adult: false },
     { id: 'hstream', name: 'Hstream', type: 'provider', provider: 'hstream', baseUrl: 'https://hstream.moe', note: 'Hentai, 18+ (MP4 720p + English VTT)', adult: true },
     { id: 'hentaihaven', name: 'HentaiHaven', type: 'provider', provider: 'hentaihaven', baseUrl: 'https://hentaihaven.xxx', note: 'Hentai, 18+ (HLS, English)', adult: true },
     { id: 'haho', name: 'Haho.moe', baseUrl: 'https://haho.moe', searchUrl: 'https://haho.moe/anime?q={query}', resultSelector: 'li[class^="anime-"]', titleSelector: 'span.text-primary', resultLinkSelector: 'a[href*="/anime/"]', episodeSelector: 'ul.episode-loop a[href*="/anime/"]', mediaSelector: 'iframe', followIframe: true, mediaRegex: 'https://s[0-9]+\\.filegasm\\.com/[^"\'<> ]+', adult: true, note: 'Hentai with English subtitles' },
     { id: 'hentaimama', name: 'Hentaimama', baseUrl: 'https://hentaimama.io', searchUrl: 'https://hentaimama.io/?s={query}', resultSelector: 'article.series-card', titleSelector: 'h3.sc-title', resultLinkSelector: 'h3.sc-title a', episodeSelector: 'a[href*="/episodes/"]', mediaSelector: '.player', followIframe: true, adult: true, player: { url: 'https://hentaimama.io/wp-admin/admin-ajax.php', method: 'POST', body: 'action=get_player_contents&a={postId}&i={server}', servers: [3, 1, 2], postIdSelector: '[data-post]', jsonArray: true, headers: { 'X-Requested-With': 'XMLHttpRequest' } }, note: 'Hentai with English subtitles' },
-    { id: 'hentaisea', name: 'Hentaisea', baseUrl: 'https://hentaisea.com', searchUrl: 'https://hentaisea.com/search?q={query}', resultSelector: 'article.card', titleSelector: 'h3.card__title', resultLinkSelector: 'h3.card__title a', mediaSelector: '.player', followIframe: false, adult: true, note: 'Hentai with English subtitles' }
   ];
   var SITE_CATALOG = null;
   function siteCat() { return SITE_CATALOG && SITE_CATALOG.length ? SITE_CATALOG : SITE_PRE; }
@@ -2237,7 +2237,7 @@ const ANISTREAM_API_URL = "https://anistreamtv.farseen.workers.dev";
     ea_autoskip: 'Jumps over openings and endings when the player knows where they are.',
     ea_hero: 'The big banner at the top changes title every few seconds. Off keeps it still and saves power.',
     ea_via: 'Which source Play uses. Your add-ons and JSON site extensions are listed one by one in the player Source row, with a debrid account for torrents.',
-    ea_adult_src: 'Shows site extensions marked 18+ (for example Hentaisea). Off by default.',
+    ea_adult_src: 'Shows site extensions marked 18+ (for example Hentaimama). Off by default.',
   };
   var cineGroup = 0, cineQ = '';
   function cineSearch() {                                                         // Cinematic settings search: while something is typed, every matching option from every category is listed

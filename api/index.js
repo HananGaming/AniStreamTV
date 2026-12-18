@@ -594,6 +594,29 @@ async function viaAnimeYubi(titles, ep, audio) {
   });
   return { url: raw, headers: { Referer: ref }, subtitles, mp4: false, quality: 'adaptive', matched: 'animeyubi ' + hit.anime, forceProxy: true };
 }
+// 0f) HiAnime — the same JSON API also exposes HiAnime's HD-1 (megaplay) stream.
+//     The proxy URL already carries its own headers, so keep the referer for our relay and let finish() classify it as HLS.
+async function viaHianime(titles, ep, audio) {
+  const ts = [...new Set(titles)].slice(0, 3);
+  let hit = null, lastErr = null;
+  for (let i = 0; i < ts.length && !hit; i++) {
+    try {
+      const list = await ayList(ts[i]);
+      hit = bestMatch(list.filter(x => !/\(dub\)/i.test(x.anime || '')), titles, x => x.anime, 80);
+    } catch (e) { if (turbo.isAbort(e)) throw e; lastErr = e; }
+  }
+  if (!hit) { if (lastErr) throw lastErr; throw turbo.absent('no match'); }
+  const d = await turbo.cached(`hn:e:${hit.slug}:${ep}`, 3 * 60 * 1000, () => fetchJson(`${AY}/episode/?anime=${encodeURIComponent(hit.slug)}&episode=${ep}`, AY_HDR, 10000));
+  const want = audio === 'dub' ? 'DUB' : 'SUB';
+  const videos = (d.videos || []).filter(x => x && x.url && x.is_public !== false && String(x.audio || '').toUpperCase() === want);
+  const v = videos.find(x => /HD-1/i.test(x.title || '')) || videos[0];
+  if (!v) throw new Error('no ' + want.toLowerCase());
+  let ref = 'https://megaplay.buzz/';
+  try { const h = JSON.parse(new URL(v.url).searchParams.get('headers') || '{}'); ref = h.referer || h.Referer || ref; } catch (e) { /* keep the default */ }
+  const subtitles = (v.subtitles || []).filter(x => x && x.src && /english|^en\b/i.test(x.name || x.label || '')).slice(0, 4)
+    .map(x => ({ lang: 'en', label: x.name || 'English', url: x.src }));
+  return { url: v.url, headers: { Referer: ref }, subtitles, mp4: false, quality: 'adaptive', matched: 'hianime ' + hit.anime, forceProxy: true };
+}
 
 function parseQuery(q) {
   const titles = [q.title, q.alt, ...String(q.syn || '').split('|')].map(x => (x || '').trim()).filter(Boolean);
@@ -611,6 +634,7 @@ const SOURCES = {
   animex:    (q, titles, ep) => viaAnimex(q.id, ep, q.audio).then(probeStream),
   anikoto:   (q, titles, ep) => viaAnivexa(q.id, ep, 'anikoto', q.audio),
   animeyubi: (q, titles, ep) => viaAnimeYubi(titles, ep, q.audio).then(probeStream),
+  hianime:   (q, titles, ep) => viaHianime(titles, ep, q.audio),
   aniwaves:  (q, titles, ep) => viaAnivexa(q.id, ep, 'aniwaves', q.audio),
   animegg:   (q, titles, ep) => viaAnivexa(q.id, ep, 'animegg', q.audio),
   kaa:       (q, titles, ep) => viaAnivexa(q.id, ep, 'kaa', q.audio),
@@ -621,8 +645,8 @@ const SOURCES = {
 };
 const AUTO_ORDER = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
 const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves', 'animegg', 'kaa']);
-const COST = { animex: 4, animeyubi: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20, animepahe: 30 };           // starting estimates; the race learns the real numbers
-const MAX_MS = { animex: 9000, animeyubi: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000, animepahe: 16000 };
+const COST = { animex: 4, animeyubi: 4, hianime: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20, animepahe: 30 };           // starting estimates; the race learns the real numbers
+const MAX_MS = { animex: 9000, animeyubi: 10000, hianime: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000, animepahe: 16000 };
 function pickOrder(orderStr, skip, hasId) {
   const want = String(orderStr || '').split(',').map(x => x.trim()).filter(k => SOURCES[k]);
   return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)));
@@ -672,7 +696,7 @@ async function sources(req, q, origin) {
 // Turn a provider result into the response the app plays (proxying where a browser/TV could not fetch directly)
 function finish(r, origin) {
   const ref = (r.headers && (r.headers.Referer || r.headers.referer)) || '';
-  const isHls = /m3u8/i.test(r.url);
+  const isHls = /m3u8/i.test(r.url) || r.mp4 === false;          // Anikage/HentaiHaven use extensionless HLS endpoints
   // Route through our proxy when the CDN demands a Referer / CORS (browsers can't set it); HLS always goes through it
   // AnimeGG mp4 links redirect to a CDN that needs no Referer: the TV fetches it directly (no relay = no buffering), relay is the fallback
   const direct = r.cors || (!isHls && /^https:\/\/(www\.)?animegg\.org\/play\//.test(r.url));

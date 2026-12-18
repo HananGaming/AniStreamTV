@@ -1,3 +1,20 @@
+# AniStreamTV — v1.20.9
+
+Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
+Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
+
+## What is new in v1.20.9
+- **HiAnime** provider added, with sub and dub HLS streams and English subtitles.
+- **Anikage**, **AnimeGG** and **HiAnime** are switchable extension entries in Settings → Extra sources.
+- **Anikage HLS fix**: extensionless HLS endpoints are now reported as HLS instead of MP4, so they play in the player.
+- **Hentaimama** finds long titles again by retrying the first few words when the full search returns nothing.
+- **Hentaisea** is removed from the bundled catalog.
+- **Hstream** is unchanged.
+
+## Honest limits
+- AnimePahe is still behind Cloudflare and answers 403 from datacenter servers; it works only when the connection passes the challenge.
+- Site extensions depend on each site's HTML structure; a site redesign can break its selectors.
+
 # AniStreamTV — v1.20.8
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).

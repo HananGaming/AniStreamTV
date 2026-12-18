@@ -63,6 +63,15 @@
     "adult": false
   },
   {
+    "id": "hianime",
+    "name": "HiAnime",
+    "type": "provider",
+    "provider": "hianime",
+    "baseUrl": "https://hianime.fm",
+    "note": "Anime source (HLS, English sub and dub)",
+    "adult": false
+  },
+  {
     "id": "hstream",
     "name": "Hstream",
     "type": "provider",

@@ -69,18 +69,19 @@ test('site playback: search result, title match, episode URL, media selector and
 test('UI: site extensions are added in Settings, gated 18+, and used by the player source', () => {
   const m = read('public/main.js'), c = read('public/styles.css');
   assert.ok(m.includes("store.get('ea_adult_src', false)") && /\[\'ea_adult_src\', '18\+ site extensions'/.test(m));
-  assert.ok(/name: 'Hentaisea'/.test(m) && !/EsHentai|Hentaila/.test(m), '18+ preset is the English-subtitled site the server can fetch');
+  assert.ok(!/Hentaisea|hentaisea/i.test(m) && !/Hentaisea|hentaisea/i.test(read('public/extensions.json')), 'Hentaisea is not bundled');
   assert.ok(m.includes("case 'site_import'") || read('api/index.js').includes("case 'site_import'"));
   assert.ok(m.includes("action: 'addon_sources'") && m.includes('sites: oneSite ? JSON.stringify([oneSite]) : pick ? \'\' : sitesParam()'));
   assert.ok(m.includes('function siteList()') && m.includes("'Site extensions (JSON)'"));
   assert.ok(m.includes('function siteOn(') && m.includes('function setSiteOn(') && m.includes('ea_site_on'), 'sources are switched on one by one');
-  assert.ok(read('public/extensions.json').includes('"type": "provider"') && read('public/extensions.json').includes('Hentaisea'));
+  assert.ok(m.includes("id: 'anikage'") && m.includes("id: 'animegg'") && m.includes("id: 'hianime'"), 'anikage, animegg and hianime are switchable catalog entries');
+  assert.ok(read('public/extensions.json').includes('"type": "provider"') && !/Hentaisea|hentaisea/i.test(read('public/extensions.json')));
   const an = JSON.parse(read('public/extensions/anime.json'));
   assert.ok(an.length >= 4 && an.every(x => x.type === 'provider' && x.provider), 'one json with several anime providers');
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'public', 'extensions', 'hentaisea.json')), 'separate 18+ json');
-  assert.ok(an.some(x => x.provider === 'anikage') && an.some(x => x.provider === 'hstream') && an.some(x => x.provider === 'hentaihaven'), 'new providers in one anime json');
+  assert.ok(!fs.existsSync(path.join(__dirname, '..', 'public', 'extensions', 'hentaisea.json')), 'Hentaisea is not a bundled extension');
+  assert.ok(an.some(x => x.provider === 'anikage') && an.some(x => x.provider === 'animegg') && an.some(x => x.provider === 'hianime') && an.some(x => x.provider === 'hstream') && an.some(x => x.provider === 'hentaihaven'), 'anikage, animegg and hianime are in the anime json');
   const api = read('api/index.js');
-  for (const p of ['viaAnikage', 'viaHstream', 'viaHentaihaven']) assert.ok(api.includes('async function ' + p), p);
+  for (const p of ['viaAnikage', 'viaHianime', 'viaHstream', 'viaHentaihaven']) assert.ok(api.includes('async function ' + p), p);
   assert.match(read('lib/sites.js'), /episodeSelector/);
   assert.ok(m.includes('site_import') && m.includes('CloudStream .cs3 plugins cannot run in this app'));
   assert.ok(c.includes('textarea#xUrl'));

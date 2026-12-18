@@ -63,6 +63,15 @@
     "adult": false
   },
   {
+    "id": "hianime",
+    "name": "HiAnime",
+    "type": "provider",
+    "provider": "hianime",
+    "baseUrl": "https://hianime.fm",
+    "note": "Anime source (HLS, English sub and dub)",
+    "adult": false
+  },
+  {
     "id": "hstream",
     "name": "Hstream",
     "type": "provider",
@@ -88,19 +97,6 @@
     "baseUrl": "https://animepahe.pw",
     "note": "Anime source (MP4/HLS, English) - may need your own IP (Cloudflare)",
     "adult": false
-  },
-  {
-    "name": "Hentaisea",
-    "baseUrl": "https://hentaisea.com",
-    "searchUrl": "https://hentaisea.com/search?q={query}",
-    "resultSelector": "article.card",
-    "titleSelector": "h3.card__title",
-    "resultLinkSelector": "h3.card__title a",
-    "mediaSelector": ".player",
-    "followIframe": false,
-    "adult": true,
-    "note": "Hentai with English subtitles",
-    "id": "hentaisea"
   },
   {
     "id": "hentaimama",
