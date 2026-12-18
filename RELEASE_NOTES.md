@@ -1,3 +1,12 @@
+# AniStreamTV — v1.20.8
+
+Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
+Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
+
+## What is new in v1.20.8
+- **AniList linking works out of the box**: the Worker now ships with the project's AniList API client ID (`60091`), so Link AniList no longer answers "AniList is not set up on this server yet".
+- **QR code on the TV Account page**: the QR for `link.html?code=...` is drawn again (the helper moved to `main.js` after `live.js` stopped loading in the anime-only build).
+
 # AniStreamTV — v1.20.7
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
