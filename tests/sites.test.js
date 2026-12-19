@@ -76,6 +76,8 @@ test('UI: site extensions are added in Settings, gated 18+, and used by the play
   assert.ok(m.includes('function siteOn(') && m.includes('function setSiteOn(') && m.includes('ea_site_on'), 'sources are switched on one by one');
   assert.ok(m.includes("id: 'anikage'") && m.includes("id: 'animegg'") && m.includes("id: 'hianime'"), 'anikage, animegg and hianime are switchable catalog entries');
   assert.ok(read('public/extensions.json').includes('"type": "provider"') && !/Hentaisea|hentaisea/i.test(read('public/extensions.json')));
+  const ext = JSON.parse(read('public/extensions.json'));
+  assert.ok(!ext.some(x => ['animex', 'animeyubi', 'anikoto', 'aniwaves'].includes(x.id)), 'built-in sources are one switch, not separate catalog entries');
   const an = JSON.parse(read('public/extensions/anime.json'));
   assert.ok(an.length >= 4 && an.every(x => x.type === 'provider' && x.provider), 'one json with several anime providers');
   assert.ok(!fs.existsSync(path.join(__dirname, '..', 'public', 'extensions', 'hentaisea.json')), 'Hentaisea is not a bundled extension');

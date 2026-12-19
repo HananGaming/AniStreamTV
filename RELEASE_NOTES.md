@@ -1,3 +1,13 @@
+# AniStreamTV — v1.20.10
+
+Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).
+Redeploy the Cloudflare Worker (`npx wrangler deploy`) to update the website; the `.wgt` and `.apk` already carry these changes.
+
+## What is new in v1.20.10
+- **One built-in sources switch**: AnimeX, AniKoto, AnimeYubi and AniWaves are no longer separate extension entries. Switching off **Built-in anime sources** disables the server's built-in providers too.
+- **Torrentio removed** from the preinstalled add-ons. **TorrentClaw** is preinstalled instead and is queried with `anilist:<id>` directly, without needing an IMDb id.
+- Existing custom add-ons still use IMDb/Kitsu ids; TorrentClaw falls back to AniList ids when no IMDb id is found.
+
 # AniStreamTV — v1.20.9
 
 Files: **`AniStreamTV.wgt`** (Samsung Tizen), **`AniStreamTVLite.wgt`** (Samsung Lite) and **`AniStreamTV.apk`** (Android TV / Fire TV / Android 5+).

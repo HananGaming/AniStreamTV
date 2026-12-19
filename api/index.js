@@ -647,9 +647,9 @@ const AUTO_ORDER = ['animex', 'anikoto', 'animeyubi', 'aniwaves'];
 const NEEDS_ID = new Set(['animex', 'anikoto', 'aniwaves', 'animegg', 'kaa']);
 const COST = { animex: 4, animeyubi: 4, hianime: 4, anikoto: 70, aniwaves: 30, animegg: 60, kaa: 30, anikage: 20, hstream: 20, hentaihaven: 20, animepahe: 30 };           // starting estimates; the race learns the real numbers
 const MAX_MS = { animex: 9000, animeyubi: 10000, hianime: 10000, anikoto: 14000, aniwaves: 14000, animegg: 16000, kaa: 14000, anikage: 14000, hstream: 14000, hentaihaven: 14000, animepahe: 16000 };
-function pickOrder(orderStr, skip, hasId) {
+function pickOrder(orderStr, skip, hasId, builtin) {
   const want = String(orderStr || '').split(',').map(x => x.trim()).filter(k => SOURCES[k]);
-  return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)));
+  return [...new Set([...want, ...AUTO_ORDER])].filter(k => !skip.includes(k) && (hasId || !NEEDS_ID.has(k)) && (builtin || !AUTO_ORDER.includes(k)));
 }
 function noStream(dub, errs) {
   const err = new Error(dub ? 'No English dub was found for this episode.' : 'Not available yet — this title or episode has not been found on any source. Try another episode or title.');
@@ -675,7 +675,7 @@ async function sources(req, q, origin) {
     catch (e) { if (turbo.isAbort(e)) throw e; const err = noStream(dub, [via + ': ' + clean((e.trace && e.trace[0] && e.trace[0].msg) || e.message, 120)]); err.trace = pubTrace(e.trace); throw err; }
   }
   const skip = String(q.skip || '').split(',').filter(Boolean);
-  const order = pickOrder(q.order, skip, !!q.id);
+  const order = pickOrder(q.order, skip, !!q.id, q.builtin !== '0');
   try {
     const r = await turbo.race(order.map(k => candidate(k, titles, ep, q)), legacy ? { signal, maxParallel: 1, hedgeMs: 1e9, timeoutMs: 16000 } : { signal, maxParallel: 2, budget: 45 });
     return reply(r.result, r.key, r.trace);
@@ -944,10 +944,15 @@ async function handle(req, res) {
         if (scrapers.length || q.addons) {
           let sid = anilistId;
           if (q.addons) {                                 // add-ons read IMDb ids (or kitsu:<id>): look one up by id or title name; sites need none
-            const nameList = [q.title, q.alt].concat(String(q.syn || '').split('|')).map(x => String(x || '').trim()).filter(Boolean);
-            try { sid = await addons.imdbId(anilistId, nameList); } catch (e) { err = e; }   // no id: lite still runs the site extensions
+            let addonUrls = []; try { addonUrls = JSON.parse(q.addons); } catch (e) { addonUrls = []; }
+            const anilistNative = Array.isArray(addonUrls) && addonUrls.length && addonUrls.some(u => /torrentclaw\.com/i.test(String(u)));
+            if (anilistNative && addonUrls.every(u => /torrentclaw\.com/i.test(String(u)))) sid = 'anilist:' + anilistId;
+            else {
+              const nameList = [q.title, q.alt].concat(String(q.syn || '').split('|')).map(x => String(x || '').trim()).filter(Boolean);
+              try { sid = await addons.imdbId(anilistId, nameList); } catch (e) { if (anilistNative) sid = 'anilist:' + anilistId; else err = e; }   // no id: lite still runs the site extensions
+            }
           }
-          try { out = await lite.sources(Object.assign({}, q, { id: sid, pick: q.pick || '', strict: q.strict ? 1 : 0, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
+          try { out = await lite.sources(Object.assign({}, q, { id: sid, anilistId, pick: q.pick || '', strict: q.strict ? 1 : 0, sites: scrapers.length ? JSON.stringify(scrapers) : '' }), { debrid: debrid.parseAuth(req.headers['x-debrid']) }); }
           catch (e) { err = e; }
         }
         if (providers.length) {

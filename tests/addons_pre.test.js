@@ -5,11 +5,13 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 
-test('Torrentio is the only preinstalled add-on, on by default, switchable, and it is the anime-provider one', () => {
+test('TorrentClaw is the only preinstalled add-on, on by default, switchable, and works with AniList ids', () => {
   const m = read('public/main.js');
-  assert.ok(m.includes('https://torrentio.strem.fun/providers=nyaasi,animetosho,tokyotosho,anidex,nekobt|language=japanese|qualityfilter=1080p,720p,480p/manifest.json'));
+  assert.ok(m.includes('https://addon.torrentclaw.com/api/stremio/eyJsYW5nIjoicHQtQlIifQ/manifest.json'));
+  assert.ok(!/torrentio\.strem\.fun/.test(m), 'Torrentio is not preinstalled');
   assert.ok(!/comet\.elfhosted\.com|peerflix/.test(m), 'no other add-on is preinstalled');
   assert.ok(/function preState\(id\)[^}]*'on'/.test(m) && /already preinstalled/.test(m));
+  assert.ok(read('api/index.js').includes("anilistNative") && read('lib/lite.js').includes("anilist:\\d+"), 'AniList-native add-ons get anilist: ids');
 });
 
 test('Anime playback can use the add-ons: AniList id -> IMDb id, then lib/lite.js, and the Sources sheet lists them', () => {
@@ -28,7 +30,9 @@ test('Any Stremio / Nuvio add-on (with debrid) is pickable as the anime source i
   assert.match(m, /function pickedSource\(\)/);
   assert.ok(m.includes("if (addP && (lonly || pick))"), 'Source row plays the one picked source');
   assert.ok(m.includes('if (litePre.length) rows.push(litePre[0]);'), 'anime Source page has the Sources list');
-  assert.ok(m.includes('/^(auto|animex|anikoto|animeyubi|aniwaves|addon:\\S+|site:\\S+)$/'), 'saved add-on/site source is accepted');
+  assert.ok(m.includes('/^(auto|addon:\\S+|site:\\S+)$/'), 'saved add-on/site source is accepted');
+  assert.ok(m.includes('Built-in anime sources') && m.includes("store.get('ea_builtin', true)"), 'one built-in source switch');
+  assert.ok(!/id: 'animex', type: 'provider'/.test(m) && !/id: 'anikoto', type: 'provider'/.test(m), 'built-ins are not separate catalog entries');
 });
 
 test('Stremio account sign-in runs in the phone browser and reaches the TV through the pairing box (no KV writes)', () => {
